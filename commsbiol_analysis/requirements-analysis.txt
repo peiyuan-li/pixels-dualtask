@@ -1,0 +1,8 @@
+# Analysis / plotting interpreter (conda env "DEEPLABCUT", Python 3.9.19)
+# Used for every script that reads HDF5 or draws figures.
+h5py==3.11.0
+numpy==1.26.4
+scipy==1.13.0
+pandas==2.2.2
+matplotlib==3.9.0
+Pillow==10.3.0

@@ -1,0 +1,22 @@
+target_acronym,allen_id,depth,structure_id_path,full_name,in_olf6
+ACA,31,6,/997/8/567/688/695/315/31/,Anterior cingulate area,False
+ACB,56,6,/997/8/567/623/477/493/56/,Nucleus accumbens,False
+AI,95,6,/997/8/567/688/695/315/95/,Agranular insular area,False
+AON,159,6,/997/8/567/688/695/698/159/,Anterior olfactory nucleus,True
+AUD,247,6,/997/8/567/688/695/315/247/,Auditory areas,False
+CP,672,6,/997/8/567/623/477/485/672/,Caudoputamen,False
+DP,814,6,/997/8/567/688/695/698/814/,Dorsal peduncular area,True
+EPd,952,6,/997/8/567/688/703/942/952/,"Endopiriform nucleus, dorsal part",True
+HIP,1080,6,/997/8/567/688/695/1089/1080/,Hippocampal region,False
+ILA,44,6,/997/8/567/688/695/315/44/,Infralimbic area,False
+LS,242,6,/997/8/567/623/477/275/242/,Lateral septal nucleus,False
+MO,500,6,/997/8/567/688/695/315/500/,Somatomotor areas,False
+MSC,904,6,/997/8/567/623/803/826/904/,Medial septal complex,False
+ORB,714,6,/997/8/567/688/695/315/714/,Orbital area,True
+PIR,961,6,/997/8/567/688/695/698/961/,Piriform area,True
+PL,972,6,/997/8/567/688/695/315/972/,Prelimbic area,False
+RHP,822,6,/997/8/567/688/695/1089/822/,Retrohippocampal region,False
+RSP,254,6,/997/8/567/688/695/315/254/,Retrosplenial area,False
+SS,453,6,/997/8/567/688/695/315/453/,Somatosensory areas,False
+TT,589,6,/997/8/567/688/695/698/589/,Taenia tecta,True
+VIS,669,6,/997/8/567/688/695/315/669/,Visual areas,False
