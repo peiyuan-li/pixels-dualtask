@@ -6,13 +6,15 @@ Outputs:
 """
 import json
 from itertools import product
+import os
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy import stats as st
 
-VAL = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation")
-OUT_DIR = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig3_20261218\step0_preflight")
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
+VAL = OUT_ROOT / "validation"
+OUT_DIR = OUT_ROOT / "analysis_fig3_20261218" / "step0_preflight"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

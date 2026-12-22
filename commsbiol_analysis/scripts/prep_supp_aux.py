@@ -1,7 +1,7 @@
-"""
+r"""
 Workstream A2: Supplementary Figures (Fig. S1-S3) & Table S1 Auxiliary Computation
 Strictly obeys all v3.1/v3.3 audit rules and the 5 data traps in AGENTS.md:
-  - F:\Dual task\ strictly read-only
+  - DUALTASK_DATA_ROOT strictly read-only
   - goodWaveform.hdf5 matched by SU_id (never positional row slice)
   - Excludes 2 malformed outer-test trials (col5 == 6) for outer-test 2-way ANOVA
   - Exact two-sided paired Wilcoxon signed-rank test (|x| <= 1e-12 dropped,
@@ -27,7 +27,7 @@ import scipy.stats as st
 import h5py
 
 DATA_ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[1])))
 VAL = OUT_ROOT / "validation"
 VAL.mkdir(parents=True, exist_ok=True)
 
@@ -201,7 +201,7 @@ def run_outer_test_anova():
         qc_list = []
         T_ref = None
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
-            sub = str(p.parent.relative_to(DATA_ROOT / "DataSum"))
+            sub = p.parent.relative_to(DATA_ROOT / "DataSum").as_posix()
             if sub not in refs:
                 continue
             uid, reg = refs[sub]

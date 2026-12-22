@@ -1,11 +1,12 @@
-"""
+r"""
 Step 2 Comprehensive Statistical Validation (2026-12-17 PT)
 Validates the Two-Stage Reversible Subspace Rotation + Trial-Matched Go_Hit vs Go_Miss
 + 4,999x Block-Stratified Permutation Tests + Sensitivity Controls + Per-Region Rotation Atlas
 + Memory-vs-InnerCue Orthogonality Test.
 
-Outputs saved to: D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation\
+Outputs saved to: <DUALTASK_OUT_ROOT>/validation/
 """
+import os
 from pathlib import Path
 from itertools import product
 import numpy as np
@@ -13,9 +14,9 @@ import pandas as pd
 import scipy.stats as st
 import h5py
 
-ROOT = Path(r"F:\Dual task")
-OUT = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation")
-OUT.mkdir(parents=True, exist_ok=True)
+ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[1])))
+OUT = OUT_ROOT / "validation"
 
 OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
 EPOCHS = [
@@ -76,9 +77,9 @@ def load_neuronset():
         refs = {}
         for code in np.unique(ids // 10000):
             i = np.where(ids // 10000 == code)[0]
-            path = readstr(f, g["path"][0, i[0]])
+            path = readstr(f, g["path"][0, i[0]]).replace("\\", "/")
             refs[path] = (ids[i] % 10000, regs[i])
-    assert len(refs) == 100
+    assert len(refs) == 100 and sum(len(v[0]) for v in refs.values()) == 22685
     return refs
 
 
@@ -91,7 +92,7 @@ def load_all_sessions(quality=False):
         fr_list, reg_list = [], []
         T = None
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
-            sub = str(p.parent.relative_to(ROOT / "DataSum"))
+            sub = p.parent.relative_to(ROOT / "DataSum").as_posix()
             if sub not in refs:
                 continue
             uid, reg = refs[sub]
@@ -684,4 +685,5 @@ def main():
 
 
 if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
     main()

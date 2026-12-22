@@ -1,9 +1,16 @@
 """
-Figure 1 Publication-Grade Vector Renderer (Communications Biology, v3.3 Pure-Vector Fig. 1a)
+Figure 1 Publication-Grade Vector Renderer (Communications Biology, v3.4 Pure-Vector Fig. 1a)
 Reads ONLY frozen cache:
   <OUT_ROOT>\\analysis_fig1_20261217\\step2_final_figures\\fig1_plot_cache.json
 Panel a rig schematic is drawn 100% programmatically as pure matplotlib vector primitives
 (zero raster images, zero generative AI; complies with Nature Portfolio / Springer Nature AI policy).
+
+v3.4 Revision (2026-12-22 PT):
+  - 1a: Shifted the 4x Neuropixels probe bundle, dorsal brain outline, and headbar clamp
+        posteriorly/dorsally so all 4 shanks stay cleanly behind the eye (pure-code clearance
+        assertion >= 0.18 data units from eye outer contour); shifted right-box condition
+        descriptions slightly left to preserve clean right margin after "withhold". Panels b-e
+        remain untouched.
 
 v3.3 Revision (2026-12-22 PT):
   - 1a: Replaced AI-generated raster mouse illustration with crisp, programmatic pure-vector
@@ -83,7 +90,7 @@ COL = {
     "GrayLine": "#B8C0CC",
 }
 
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 BASE_DIR = OUT_ROOT / "analysis_fig1_20261217" / "step2_final_figures"
 FIG_DIR = OUT_ROOT / "figures"
 CACHE_PATH = BASE_DIR / "fig1_plot_cache.json"
@@ -194,24 +201,25 @@ def draw_vector_mouse_rig(ax):
     ax.add_patch(patches.Ellipse((5.85, 2.16), width=0.52, height=0.18, angle=-16,
                                  fc="#DFB4B6", ec="#5C4B51", lw=0.55, zorder=3.2))
 
-    # --- 4. Translucent cortical/brain outline inside cranium ---
+    # --- 4. Translucent cortical/brain outline inside cranium (dorsal, clear of eye) ---
     brain_v = [
-        (5.52, 3.40),
-        (5.60, 3.84), (6.30, 3.88), (6.72, 3.55),
-        (6.78, 3.34), (6.30, 3.22), (5.68, 3.26),
-        (5.52, 3.40),
+        (5.48, 3.54),
+        (5.54, 3.88), (6.02, 3.92), (6.30, 3.74),
+        (6.34, 3.52), (6.00, 3.42), (5.60, 3.44),
+        (5.48, 3.54),
     ]
     _cubic_patch(ax, brain_v, [M, C, C, C, C, C, C, Z],
                  fc="#E0ECEA", ec="#2A6F68", lw=0.55, ls="--", alpha=0.55, zorder=3.3)
 
     # --- 5. Ear, eye, nose tip, whiskers ---
-    ax.add_patch(patches.Ellipse((5.28, 3.78), width=0.56, height=0.78, angle=24,
+    ax.add_patch(patches.Ellipse((5.16, 3.74), width=0.54, height=0.76, angle=24,
                                  fc="#7E8897", ec="#2F3E4E", lw=0.75, zorder=3.6))
-    ax.add_patch(patches.Ellipse((5.28, 3.74), width=0.34, height=0.52, angle=24,
+    ax.add_patch(patches.Ellipse((5.16, 3.70), width=0.32, height=0.50, angle=24,
                                  fc="#DFB4B6", ec="none", alpha=0.88, zorder=3.7))
     # Glossy eye
-    ax.add_patch(patches.Circle((6.48, 3.34), radius=0.13, fc="#18202A", ec="#2F3E4E", lw=0.4, zorder=4.0))
-    ax.add_patch(patches.Circle((6.52, 3.38), radius=0.042, fc="#FFFFFF", ec="none", zorder=4.1))
+    eye_cx, eye_cy, eye_r = 6.48, 3.34, 0.13
+    ax.add_patch(patches.Circle((eye_cx, eye_cy), radius=eye_r, fc="#18202A", ec="#2F3E4E", lw=0.4, zorder=4.0))
+    ax.add_patch(patches.Circle((eye_cx + 0.04, eye_cy + 0.04), radius=0.042, fc="#FFFFFF", ec="none", zorder=4.1))
     # Nose tip
     ax.add_patch(patches.Ellipse((7.34, 3.06), width=0.14, height=0.17, angle=-15,
                                  fc="#D98B96", ec="#7A4C54", lw=0.45, zorder=4.1))
@@ -237,32 +245,38 @@ def draw_vector_mouse_rig(ax):
     ))
 
     # --- 7. Head-fixation bar & stainless clamp near lambda ---
-    # Skull plate at lambda
+    # Skull plate posterior to probe window
     ax.add_patch(patches.FancyBboxPatch(
-        (5.48, 3.88), 0.44, 0.16, boxstyle="round,pad=0.03",
+        (5.12, 3.84), 0.38, 0.15, boxstyle="round,pad=0.03",
         fc="#B8C2CC", ec="#2F3E4E", lw=0.65, zorder=4.8
     ))
     # L-shaped steel headbar to mount block
-    bar_pts = [(5.68, 4.04), (5.56, 4.78), (4.68, 4.78)]
+    bar_pts = [(5.30, 3.99), (5.20, 4.78), (4.58, 4.78)]
     ax.plot([p[0] for p in bar_pts], [p[1] for p in bar_pts],
             color="#2F3E4E", lw=2.4, solid_capstyle="round", solid_joinstyle="round", zorder=4.7)
     ax.plot([p[0] for p in bar_pts], [p[1] for p in bar_pts],
             color="#CBD5E1", lw=1.2, solid_capstyle="round", solid_joinstyle="round", zorder=4.75)
     # Clamp block on tube top
     ax.add_patch(patches.FancyBboxPatch(
-        (4.32, 4.52), 0.50, 0.44, boxstyle="round,pad=0.04",
+        (4.24, 4.52), 0.50, 0.44, boxstyle="round,pad=0.04",
         fc="#9AA5B1", ec="#2F3E4E", lw=0.7, zorder=4.9
     ))
-    ax.add_patch(patches.Circle((4.57, 4.74), radius=0.08, fc="#E2E8F0", ec="#2F3E4E", lw=0.5, zorder=5.0))
+    ax.add_patch(patches.Circle((4.49, 4.74), radius=0.08, fc="#E2E8F0", ec="#2F3E4E", lw=0.5, zorder=5.0))
 
     # --- 8. Four Neuropixels 1.0 probes (fanned shanks + PCB headstages) ---
-    # Each probe: (tip_x, tip_y, top_x, top_y)
+    # Each probe: (tip_x, tip_y, top_x, top_y) — all cleanly posterior/dorsal to eye
     probes = [
-        (5.90, 3.44, 5.62, 5.95),
-        (6.10, 3.46, 6.08, 6.08),
-        (6.30, 3.46, 6.54, 6.08),
-        (6.50, 3.44, 7.00, 5.95),
+        (5.64, 3.54, 5.26, 5.95),
+        (5.82, 3.56, 5.75, 6.08),
+        (6.00, 3.56, 6.25, 6.08),
+        (6.18, 3.54, 6.74, 5.95),
     ]
+    for tx, ty, bx, by in probes:
+        vx, vy = bx - tx, by - ty
+        t_proj = float(np.clip(((eye_cx - tx) * vx + (eye_cy - ty) * vy) / (vx * vx + vy * vy), 0.0, 1.0))
+        px, py = tx + t_proj * vx, ty + t_proj * vy
+        clearance = float(np.hypot(px - eye_cx, py - eye_cy)) - eye_r
+        assert clearance >= 0.18, f"Probe ({tx},{ty})->({bx},{by}) too close to eye: clearance={clearance:.4f}"
     for tx, ty, bx, by in probes:
         dx, dy = bx - tx, by - ty
         ang = np.degrees(np.arctan2(dy, dx))
@@ -332,7 +346,7 @@ def draw_vector_mouse_rig(ax):
                  fc="#A7D8E6", ec="#3B8EA5", lw=0.60, zorder=4.8)
 
     # --- 11. Crisp Labels (zero overlap with artwork) ---
-    ax.text(6.15, 7.42, "4× Neuropixels probes", ha="center", va="top",
+    ax.text(6.02, 7.42, "4× Neuropixels probes", ha="center", va="top",
             fontsize=6.2, fontweight="bold", color="#2A6F68")
     ax.text(9.05, 4.48, "Odor\nnozzle", ha="center", va="center",
             fontsize=5.55, color="#2F3E4E",
@@ -363,17 +377,17 @@ def draw_panel_a(fig, gs_slot):
 
     # --- Top-right: 6-Condition Trial Structure Table ---
     ax_mat.axis("off")
-    ax_mat.set_xlim(0, 13.0)
+    ax_mat.set_xlim(0, 13.30)
     ax_mat.set_ylim(0, 7.6)
     ax_mat.text(0.15, 7.42, "Nested ODPA + ODR structure", fontsize=6.8, fontweight="bold", color="#111111", va="top")
 
-    ax_mat.add_patch(patches.FancyBboxPatch((0.15, 4.45), 12.6, 2.25, boxstyle="round,pad=0.14",
+    ax_mat.add_patch(patches.FancyBboxPatch((0.15, 4.45), 12.92, 2.25, boxstyle="round,pad=0.14",
                                             fc="#F7F8FA", ec="#CBD3DC", lw=0.6))
     ax_mat.text(0.45, 6.45, "Outer ODPA (all trials)", fontsize=6.0, fontweight="bold", color="#2F3E4E", va="top")
     ax_mat.text(0.45, 5.62, "S1 (Ethyl prop.) / S2 (Propyl acet.)", fontsize=5.5, color="#333333", va="top")
     ax_mat.text(0.45, 4.95, "Rewarded pairs: S1–T1, S2–T2", fontsize=5.5, color="#333333", va="top")
 
-    ax_mat.add_patch(patches.FancyBboxPatch((0.15, 0.35), 12.6, 3.75, boxstyle="round,pad=0.14",
+    ax_mat.add_patch(patches.FancyBboxPatch((0.15, 0.35), 12.92, 3.75, boxstyle="round,pad=0.14",
                                             fc="#FFFFFF", ec="#CBD3DC", lw=0.6))
     ax_mat.text(0.45, 3.88, "Inner ODR (242 complete 24-trial blocks)", fontsize=5.85, fontweight="bold", color="#2F3E4E", va="top")
     conds = [
@@ -382,9 +396,9 @@ def draw_panel_a(fig, gs_slot):
         ("Go (1/3)", "S3 (Propyl form.) + T3 → lick", COL["Go"], 0.94),
     ]
     for cname, desc, c_hex, yy in conds:
-        ax_mat.add_patch(patches.Rectangle((0.45, yy - 0.16), 0.38, 0.46, fc=c_hex, ec="none"))
-        ax_mat.text(1.02, yy + 0.07, cname, fontsize=5.65, fontweight="bold", color=c_hex, va="center")
-        ax_mat.text(4.75, yy + 0.07, desc, fontsize=5.35, color="#333333", va="center")
+        ax_mat.add_patch(patches.Rectangle((0.38, yy - 0.16), 0.34, 0.46, fc=c_hex, ec="none"))
+        ax_mat.text(0.86, yy + 0.07, cname, fontsize=5.50, fontweight="bold", color=c_hex, va="center")
+        ax_mat.text(4.56, yy + 0.07, desc, fontsize=5.22, color="#333333", va="center")
 
     # --- Bottom: Unified Timeline (-3 to 11.5 s) ---
     ax_tl.axis("off")

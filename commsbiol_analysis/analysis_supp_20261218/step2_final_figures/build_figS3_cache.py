@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 
 DATA_ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 VAL = OUT_ROOT / "validation"
 WORK = OUT_ROOT / "analysis_supp_20261218" / "step2_final_figures"
 WORK.mkdir(parents=True, exist_ok=True)
@@ -75,12 +75,13 @@ def compute_bad_block_session_override():
         refs = {}
         for i in np.unique(ids // 10000):
             ix = np.where(ids // 10000 == i)[0]
-            refs[decode(g["path"][0, ix[0]])] = (ids[ix] % 10000, reg_all[ix])
+            refs[decode(g["path"][0, ix[0]]).replace("\\", "/")] = (ids[ix] % 10000, reg_all[ix])
+    assert len(refs) == 100 and sum(len(u) for u, _ in refs.values()) == 22685
 
     sdir = DATA_ROOT / "DataSum" / BAD_SESS
     parts, labels, T = [], [], None
     for p in sorted(sdir.glob("*/FR_All_250ms.hdf5")):
-        rel = str(p.parent.relative_to(DATA_ROOT / "DataSum"))
+        rel = p.parent.relative_to(DATA_ROOT / "DataSum").as_posix()
         with h5py.File(p, "r") as h:
             t = h["Trials"][:].T.astype("int64")
             if T is None:

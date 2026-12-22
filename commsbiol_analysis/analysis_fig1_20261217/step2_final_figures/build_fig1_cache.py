@@ -17,13 +17,13 @@ import pandas as pd
 from scipy.stats import hypergeom, norm, t as t_dist
 
 DATA_ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 SCRIPT_DIR = OUT_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 import step2_rotation_validation as s2
 
 VAL = OUT_ROOT / "validation"
-BEH_REF = OUT_ROOT.parent / "DualTask_Literature_Audit_20261217_v1" / "behavior.csv"
+BEH_REF = (OUT_ROOT / "inputs_audit" / "behavior.csv") if (OUT_ROOT / "inputs_audit" / "behavior.csv").exists() else (OUT_ROOT.parent / "DualTask_Literature_Audit_20261217_v1" / "behavior.csv")
 OUT_DIR = OUT_ROOT / "analysis_fig1_20261217" / "step2_final_figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

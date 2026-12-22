@@ -1,0 +1,18 @@
+# Enforce LF line endings across all text files in commsbiol_analysis/
+# so SHA256SUMS.txt matches identically on Linux, macOS, Windows, and GitHub archives.
+* text=auto eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.tsv text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.gitattributes text eol=lf
+
+*.png binary
+*.pdf binary
+*.svg text eol=lf
+*.xlsx binary
+*.mat binary
+*.hdf5 binary
+*.zip binary

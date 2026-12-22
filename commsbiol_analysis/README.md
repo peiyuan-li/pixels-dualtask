@@ -5,60 +5,52 @@ Reproducible Python analysis, figure-generation, Source Data, and Table S2 scrip
 > **Cue-dependent population coding of odor memory during dual-task performance in mice**  
 > Ermeng Huang†, Peiyuan Li†, Zhaoqin Chen, Man Dai, Xiaoxing Zhang & Chengyu Li*
 
-This directory contains the self-contained Python pipeline accompanying the *Communications Biology* manuscript, added alongside the repository's original MATLAB codebase without modifying existing directories.
+This directory contains the self-contained Python pipeline accompanying the *Communications Biology* manuscript, added alongside the repository's original MATLAB codebase without modifying existing directories. It is released under the repository's root **CC BY-NC 4.0** license (non-commercial reuse; see `../LICENSE`).
 
 ## 1. Directory Contents
 
 | Path | Contents |
 | :--- | :--- |
-| `scripts/` | Validation & auxiliary preparation (`step2_rotation_validation.py`, `patch_v3_audit_fixes.py`, `prep_plot_aux.py`, `prep_supp_aux.py`), Source Data exporters (`export_source_data_xlsx.py`, `export_supp_tables_and_source_data.py`), and `build_table_s2_xlsx.py` (`Table S2`, 9 sheets) |
-| `analysis_fig{1..4}_*/`, `analysis_supp_*/` | Per-figure cache builders (`build_fig*_cache.py`, `build_figS*_cache.py`), publication-grade vector plotting scripts (`draw_figure*_main.py`, `draw_figureS*_supp.py`, including pure-vector programmatic `Fig. 1a` v3.3 with zero raster/AI-image dependency), preflight checks, and frozen `*_plot_cache.json` files |
-| `validation/` | `28` frozen intermediate CSV tables consumed by the cache builders (~5 MB) so all figure caches and plots can be rebuilt without re-reading raw HDF5 files |
-| `methods/` | Archived Allen Mouse Brain Connectivity Atlas `AUD` bilateral projection matrix (`allen_10x21_AUD_frozen_verified.csv`), live-API re-computation (`max |Δ| = 1.121e-16`), experiment-ID manifest, verification script, and provenance note |
-| `verification/` | Three independent verification scripts used for statistical cross-checking (output controlled via `DUALTASK_VERIFY_OUT`) |
+| `scripts/` | Core validation & auxiliary preparation (`step2_rotation_validation.py`, `patch_v3_audit_fixes.py`, `prep_plot_aux.py`, `prep_supp_aux.py`), Source Data exporters (`export_source_data_xlsx.py`, `export_supp_tables_and_source_data.py`), and `build_table_s2_xlsx.py` (`Table S2`, 9 sheets) |
+| `analysis_fig{1..4}_*/`, `analysis_supp_*/` | Per-figure cache builders (`build_fig*_cache.py`, `build_figS*_cache.py`), publication-grade vector plotting scripts (`draw_figure*_main.py`, `draw_figureS*_supp.py`, including pure-vector programmatic `Fig. 1a` v3.4 with zero raster/AI-image dependency), preflight checks, frozen `*_plot_cache.json` files, and supplementary `Source_Data_FigS*.csv` tables |
+| `validation/` | `28` frozen intermediate CSV tables (~5 MB) |
+| `inputs_audit/` | `16` lightweight auxiliary intermediate CSV tables (`behavior.csv`, `block_signal.csv`, `permutation_last_second.csv`, behavior/ANOVA/Allen cross-check tables; ~2.3 MB total) required for offline workbook & figure-cache rebuilds |
+| `methods/` | Archived Allen Mouse Brain Connectivity Atlas `AUD` bilateral projection matrix (`allen_10x21_AUD_frozen_verified.csv`), live-API re-computation (`max |Δ| = 1.121e-16`), experiment-ID manifest, verification script (`--offline-check` & optional `--legacy-mat`), and provenance note |
+| `verification/` | Three independent verification scripts (`indep_verify_part1.py`, `indep_verify_part2.py`, `indep_verify_part3_killtest.py`; output controlled via `DUALTASK_VERIFY_OUT`) |
 | `requirements-analysis.txt`, `requirements-build.txt` | Exact Python package versions for analysis/plotting and Excel Table S2 build |
-| `check_package.py`, `SHA256SUMS.txt` | Syntax compiler and SHA-256 integrity verifier |
-| `PATH_MAP.md` | Complete index of default path literals and environment-variable overrides |
+| `check_package.py`, `SHA256SUMS.txt`, `.gitattributes` | Syntax compiler, LF-normalized SHA-256 integrity verifier, and cross-platform line-ending policy |
+| `PATH_MAP.md` | Index of environment-variable overrides (`DUALTASK_DATA_ROOT`, `DUALTASK_OUT_ROOT`, `DUALTASK_VERIFY_OUT`) |
 
-**Notes on scope and reproducibility:**
-- **Raw data** (`DataSum/`, `FR_All_250ms.hdf5`, `events.hdf5`, `goodWaveform.hdf5`, `reactived-neuron.mat`, `session_behavior.mat`) are not stored in Git due to size; set `DUALTASK_DATA_ROOT` to your local copy of the deposited dataset.
-- **Figure 1 (`draw_figure1_main.py`, v3.3)** renders the head-fixed mouse, restraint tube, 4× Neuropixels probes, odor nozzle, and lickport programmatically using pure matplotlib vector primitives (no external image files or generative AI artwork required).
-- **Pre-release verification**: Every Python script passes byte-compilation (`check_package.py`) and every bundled file is verified against `SHA256SUMS.txt`. A full clean-machine re-run from raw multi-gigabyte HDF5 files was not executed on GitHub CI; the `28` intermediate `validation/` CSVs and frozen `*_plot_cache.json` files are included directly so all figure renderers can be tested offline.
+## 2. Reproducibility Scope (Offline vs Full Raw-Data Rebuild)
 
-## 2. Environments
+- **Offline rebuild (using only this GitHub directory, no HDF5 files required)**:
+  - Re-render **all 8 publication figures** (`Figure1_Main`–`Figure4_Main`, `FigureS1_Supp`–`FigureS4_Supp`) directly from bundled frozen `*_plot_cache.json` caches (`draw_figure*_main.py`, `draw_figureS*_supp.py`).
+  - Rebuild **all 4 Excel deliverables** (`Source_Data_Fig1_to_Fig4.xlsx`, `Source_Data_Supplementary_FigS1_to_FigS4.xlsx`, `Table_S1_Region_Coverage.xlsx`, and 9-sheet `Table_S2_Complete_Statistics.xlsx`) from bundled `validation/`, `inputs_audit/`, and caches.
+  - Rebuild caches that do not touch raw HDF5 (`build_fig2_cache.py`, `build_fig3_cache.py`, `build_figS1_cache.py`, `build_figS2_cache.py`) and run the offline Allen provenance consistency check (`python methods/allen_provenance_20261219/verify_allen_provenance_20261219.py --offline-check`).
+- **Full rebuild from deposited analysis-level dataset (`DUALTASK_DATA_ROOT`)**:
+  - Download and unzip the ScienceDB archive (`DOI: 10.57760/sciencedb.01g1v`; contains `DataSum/`, `reactived-neuron.mat`, `session_behavior.mat`, `regs_w2g.mat`) and set `DUALTASK_DATA_ROOT` to the extracted directory containing `DataSum/`.
+  - Scripts reading raw HDF5/MAT (`step2_rotation_validation.py`, `patch_v3_audit_fixes.py`, `prep_plot_aux.py`, `prep_supp_aux.py`, `build_fig1_cache.py`, `build_fig4_cache.py`, `build_figS3_cache.py`, `build_figS4_cache.py`, and `verification/indep_verify_part1..3.py`) normalize track keys with POSIX `/` separators on both Windows and Linux/macOS and assert all `100` registered tracks / `22,685` units before running.
+  - Note: `verify_allen_provenance_20261219.py` verifies the bundled frozen `AUD` CSV directly (pass `--legacy-mat PATH` only if comparing against the superseded historical `VENT` `.mat` variant).
+  - When running `verification/indep_verify_part3_killtest.py`, keep `DUALTASK_VERIFY_OUT` pointed at the same directory written by `indep_verify_part2.py` (which generates `geometry_denoised.csv`). When rebuilding `validation/` from an empty output directory, run `step2_rotation_validation.py`, `prep_plot_aux.py` (producing `bins_250ms.csv`, `Table_S1_Region_Coverage.csv`, etc.), `patch_v3_audit_fixes.py`, and `prep_supp_aux.py` in order.
+
+## 3. Environments
 
 - **Analysis & figure rendering**: Python 3.9.19 (`requirements-analysis.txt`: `h5py 3.11.0`, `numpy 1.26.4`, `scipy 1.13.0`, `pandas 2.2.2`, `matplotlib 3.9.0`, `Pillow 10.3.0`).
 - **Table S2 workbook builder** (`scripts/build_table_s2_xlsx.py`): Python 3.14.0 (`requirements-build.txt`: `numpy 2.3.5`, `scipy 1.17.1`, `pandas 3.0.2`, `xlsxwriter 3.2.9`).
 
-## 3. Pipeline Order
-
-```text
-raw data (DUALTASK_DATA_ROOT)
-  ──► scripts/step2_rotation_validation.py       → validation/geometry_and_sensitivity.csv, permutation_4999.csv, ...
-  ──► scripts/patch_v3_audit_fixes.py            → validation/beh_2x2_audit.csv, lick_events_bit0_audit.csv, nolic_strict_bit0.csv, ...
-  ──► scripts/prep_plot_aux.py                   → validation/bins_250ms.csv, lick_bins_250ms.csv, Table_S1_Region_Coverage.csv, ...
-  ──► scripts/prep_supp_aux.py                   → validation/supp_*.csv
-validation/*.csv
-  ──► analysis_fig{1..4}_*/…/build_fig*_cache.py → fig*_plot_cache.json
-  ──► analysis_supp_*/…/build_figS*_cache.py     → figS*_plot_cache.json
-plot caches
-  ──► draw_figure*_main.py / draw_figureS*_supp.py → Figure*.png / .pdf / .svg
-  ──► scripts/export_*_source_data*.py           → Source_Data_*.xlsx, Table_S1_Region_Coverage.xlsx
-  ──► scripts/build_table_s2_xlsx.py             → Table_S2_Complete_Statistics.xlsx (9 sheets)
-```
-
-## 4. Quick Verification
+## 4. Quick Verification & Offline Rebuild
 
 ```bash
 cd commsbiol_analysis
-python check_package.py
-```
+python -B -W error check_package.py
 
-To re-render Figure 1 directly from the bundled frozen cache:
-
-```bash
+# Re-render Figure 1 (v3.4 pure vector) and rebuild Source Data & Table S2 offline
 export DUALTASK_OUT_ROOT="$(pwd)"
-python -B analysis_fig1_20261217/step2_final_figures/draw_figure1_main.py
+python -B -W error analysis_fig1_20261217/step2_final_figures/draw_figure1_main.py
+python -B scripts/export_source_data_xlsx.py
+python -B scripts/export_supp_tables_and_source_data.py
+python -B scripts/build_table_s2_xlsx.py
+python -B methods/allen_provenance_20261219/verify_allen_provenance_20261219.py --offline-check
 ```
 
 ## 5. Key Methodological Conventions Encoded in the Scripts
@@ -66,5 +58,5 @@ python -B analysis_fig1_20261217/step2_final_figures/draw_figure1_main.py
 - `goodWaveform.hdf5` is always matched to units by `SU_id`, never by row index.
 - Neural decoding uses leave-one-block-out cross-validation across `242` complete, balanced 24-trial blocks (`5,808` trials); `gap1` excludes `|k − j| ≤ 1` in both ROC-AUC and `cross_block_dot`.
 - Capacitive licks are extracted as `bit 0` rising edges (`state & 1`) from `30 kHz` 5-bit `events.hdf5` records (`23/26` sessions; scripts check `"events" in f`).
-- Statistical unit is the mouse (`N = 9`, `N = 7`, `N = 6`, or `N = 8` where explicitly noted), using exact two-sided paired Wilcoxon signed-rank tests (`|x| ≤ 1e-12` dropped, average-rank ties after rounding to `1e-12`) and `(1 + #) / (n_valid + 1)` permutation *p*-values.
+- Statistical unit is the mouse (`N = 9`, `N = 7`, `N = 6`, or `N = 8` where explicitly noted) for behavioral and decoding analyses, and brain regions (`n = 21` full target set; `6, 15, 19, 20` in sensitivity subsets) for anatomical projection correlations.
 - `TT` denotes *Taenia tecta*; `ORB` denotes the parent orbital area; Allen projection analyses use the archived bilateral `AUD` matrix (`allen_10x21_AUD_frozen_verified.csv`).

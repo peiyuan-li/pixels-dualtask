@@ -15,7 +15,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import export_source_data_xlsx as esd
 
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[1])))
 VAL = OUT_ROOT / "validation"
 WORK = OUT_ROOT / "analysis_supp_20261218" / "step2_final_figures"
 FIG_DIR = OUT_ROOT / "figures"
@@ -103,9 +103,23 @@ def main():
         ("FigS4c_Mice99", WORK / "Source_Data_FigS4_panelc_mice99.csv"),
         ("FigS4c_Seeds11", WORK / "Source_Data_FigS4_panelc_seeds11.csv"),
     ]
+    hm_raw = pd.read_csv(VAL / "trial_matched_hit_miss.csv")
+    hm_mouse_sess = hm_raw.groupby(["pool", "mouse"])["session"].nunique().to_dict()
+    assert sum(v for (pl, _), v in hm_mouse_sess.items() if pl == "olf6") == 13
+    assert sum(v for (pl, _), v in hm_mouse_sess.items() if pl == "all") == 16
+
     sheets = []
     for name, path in sheet_specs:
         df = pd.read_csv(path)
+        if name in ("FigS2a_HitMiss", "FigS2a_CrossEpoch"):
+            df = df.rename(columns={"n_sessions": "n_sessions_pool_total"})
+            nsm = [int(hm_mouse_sess[(pl, ms)]) for pl, ms in zip(df["pool"], df["mouse"])]
+            insert_pos = df.columns.get_loc("n_sessions_pool_total") + 1
+            df.insert(insert_pos, "n_sessions_mouse", nsm)
+            for pl, exp_tot in (("olf6", 13), ("all", 16)):
+                sub_u = df[df["pool"] == pl][["mouse", "n_sessions_mouse"]].drop_duplicates()
+                assert int(sub_u["n_sessions_mouse"].sum()) == exp_tot, (name, pl, sub_u)
+                assert (df.loc[df["pool"] == pl, "n_sessions_pool_total"] == exp_tot).all()
         sheets.append((name, df))
         print(f"  + {name:24s}: {len(df):4d} rows x {len(df.columns):2d} cols")
 

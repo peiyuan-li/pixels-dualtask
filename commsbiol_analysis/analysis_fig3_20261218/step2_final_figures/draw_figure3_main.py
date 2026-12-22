@@ -15,6 +15,7 @@ Palette: Scheme A (Nature Editorial — Vermilion / Muted Plum / Steel Cerulean 
 Canvas: 180 mm x 208 mm, 3-row balanced budget (54 / 65 / 69 mm), Arial, pdf.fonttype=42, svg.fonttype='none'
 """
 import json
+import os
 import shutil
 from datetime import datetime, timedelta, tzinfo
 from decimal import Decimal, ROUND_HALF_UP
@@ -70,8 +71,9 @@ DIV_CMAP = LinearSegmentedColormap.from_list(
     "schemeA_div", ["#2166AC", "#92C5DE", "#F7F7F7", "#F4A582", "#C84B31"]
 )
 
-BASE_DIR = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig3_20261218\step2_final_figures")
-FIG_DIR = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\figures")
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
+BASE_DIR = OUT_ROOT / "analysis_fig3_20261218" / "step2_final_figures"
+FIG_DIR = OUT_ROOT / "figures"
 CACHE_PATH = BASE_DIR / "fig3_plot_cache.json"
 
 

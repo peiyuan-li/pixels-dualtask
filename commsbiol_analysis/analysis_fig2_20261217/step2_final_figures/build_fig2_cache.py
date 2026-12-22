@@ -18,9 +18,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats as st
 
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 VAL = OUT_ROOT / "validation"
-AUD = OUT_ROOT.parent / "DualTask_Audit_20261217_v1"
+AUD = (OUT_ROOT / "inputs_audit") if (OUT_ROOT / "inputs_audit").exists() else (OUT_ROOT.parent / "DualTask_Audit_20261217_v1")
 OUT_DIR = OUT_ROOT / "analysis_fig2_20261217" / "step2_final_figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 OUT_JSON = OUT_DIR / "fig2_plot_cache.json"

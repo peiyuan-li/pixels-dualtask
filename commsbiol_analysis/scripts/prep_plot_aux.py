@@ -18,6 +18,7 @@ Outputs:
 Run with: <analysis-python>
 """
 import json
+import os
 import sys
 from pathlib import Path
 import numpy as np
@@ -28,11 +29,10 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import step2_rotation_validation as s2
 
-ROOT = Path(r"F:\Dual task")
-VAL = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation")
-FIG1_PRE = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig1_20261217\step0_preflight")
-VAL.mkdir(parents=True, exist_ok=True)
-FIG1_PRE.mkdir(parents=True, exist_ok=True)
+ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[1])))
+VAL = OUT_ROOT / "validation"
+FIG1_PRE = OUT_ROOT / "analysis_fig1_20261217" / "step0_preflight"
 
 OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
 
@@ -125,7 +125,7 @@ def build_table_s1_and_preflight():
         T_ref = None
 
         for p in probes:
-            sub = str(p.parent.relative_to(ROOT / "DataSum"))
+            sub = p.parent.relative_to(ROOT / "DataSum").as_posix()
             with h5py.File(p, "r") as f:
                 tr = f["Trials"][:].T.astype("int64")
                 if T_ref is None:
@@ -449,4 +449,6 @@ def main():
 
 
 if __name__ == "__main__":
+    VAL.mkdir(parents=True, exist_ok=True)
+    FIG1_PRE.mkdir(parents=True, exist_ok=True)
     main()

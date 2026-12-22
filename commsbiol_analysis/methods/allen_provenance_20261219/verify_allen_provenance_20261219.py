@@ -16,11 +16,14 @@ Upstream pipeline identified from https://gitee.com/XiaoxingZhang/pixels :
 
 from __future__ import annotations
 
+import argparse
 import csv
 import datetime as dt
 import hashlib
 import json
+import os
 import pathlib
+import shutil
 import subprocess
 import time
 import zoneinfo
@@ -30,12 +33,12 @@ import pandas as pd
 import scipy.io as sio
 
 OUT_DIR = pathlib.Path(__file__).resolve().parent
-DATA_ROOT = pathlib.Path(r"F:\Dual task")
-ONDISK_MAT = DATA_ROOT / "allen_index_zxx.mat"
-PROJECT_ROOT = pathlib.Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217")
-FROZEN_REGIONS21 = PROJECT_ROOT / "audit" / "FigS4_review_20261218_v1" / "regions21.csv"
-FROZEN_ATLAS_INPUTS = PROJECT_ROOT / "audit" / "Fig4_revision_20261218_v3" / "atlas_inputs.csv"
-FROZEN_SNAPSHOT = PROJECT_ROOT / "audit" / "FigS4_review_20261218_v1" / "snapshot.csv"
+PROJECT_ROOT = pathlib.Path(os.environ.get("DUALTASK_OUT_ROOT", str(OUT_DIR.parents[1])))
+_IA = PROJECT_ROOT / "inputs_audit"
+FROZEN_AUD_CSV = OUT_DIR / "allen_10x21_AUD_frozen_verified.csv"
+FROZEN_REGIONS21 = (_IA / "regions21.csv") if (_IA / "regions21.csv").exists() else (PROJECT_ROOT / "audit" / "FigS4_review_20261218_v1" / "regions21.csv")
+FROZEN_ATLAS_INPUTS = (_IA / "atlas_inputs.csv") if (_IA / "atlas_inputs.csv").exists() else (PROJECT_ROOT / "audit" / "Fig4_revision_20261218_v3" / "atlas_inputs.csv")
+FROZEN_SNAPSHOT = (_IA / "snapshot.csv") if (_IA / "snapshot.csv").exists() else (PROJECT_ROOT / "audit" / "FigS4_review_20261218_v1" / "snapshot.csv")
 
 FROZEN_AUD_ROW_ORDER = ["AON", "PIR", "PAA", "TT", "AAA", "AUD", "NOT", "LAT", "RSP", "VIS"]
 OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
@@ -57,7 +60,7 @@ def curl_json(url: str, retries: int = 4, timeout: int = 60) -> dict | list:
     for attempt in range(retries):
         try:
             out = subprocess.check_output(
-                ["curl.exe", "-g", "-sSL", "-m", str(timeout), url]
+                [shutil.which("curl.exe") or shutil.which("curl") or "curl", "-g", "-sSL", "-m", str(timeout), url]
             )
             txt = out.decode("utf-8", errors="replace").strip()
             if txt.startswith(("{", "[")):
@@ -222,23 +225,30 @@ def check_vis_non_truncation(service_wt_ids: list[int]) -> dict:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Verify frozen Allen AUD 10x21 projection matrix provenance.")
+    ap.add_argument("--legacy-mat", type=pathlib.Path, default=None,
+                    help="Optional path to legacy allen_index_zxx.mat (VENT variant) for historical comparison.")
+    ap.add_argument("--offline-check", action="store_true",
+                    help="Verify internal consistency of bundled frozen AUD CSV and audit tables without network calls.")
+    args = ap.parse_args()
+
     pt = zoneinfo.ZoneInfo("America/Los_Angeles")
     now_pt = dt.datetime.now(pt)
     now_pt_str = now_pt.strftime("%Y-%m-%d %H:%M:%S %Z (%z)")
 
-    # 1. Inspect on-disk MAT file (VENT variant) and prior frozen snapshot (AUD version)
-    raw_ondisk = ONDISK_MAT.read_bytes()
-    ondisk_sha = hashlib.sha256(raw_ondisk).hexdigest()
-    ondisk_stat = ONDISK_MAT.stat()
-    ondisk_mtime_pt = dt.datetime.fromtimestamp(ondisk_stat.st_mtime, tz=pt).strftime(
-        "%Y-%m-%d %H:%M:%S %Z (%z)"
-    )
+    # 1. Load bundled frozen AUD 10x21 CSV and verify exact consistency with audit tables
+    df_frozen = pd.read_csv(FROZEN_AUD_CSV)
+    assert df_frozen["source_acronym"].astype(str).tolist() == FROZEN_AUD_ROW_ORDER
+    regs21 = [str(c) for c in df_frozen.columns[1:]]
+    frozen_aud_idx = df_frozen.iloc[:, 1:].to_numpy(dtype=float)
 
-    mat = sio.loadmat(ONDISK_MAT, simplify_cells=True)
-    ondisk_xlbl = [str(x) for x in mat["xlbl"]]
-    regs21 = [str(x) for x in mat["intersect_regs"]]
-    ondisk_idx = np.asarray(mat["index"], dtype=float)
-    mat_header = mat["__header__"].decode("latin1", errors="replace").strip()
+    r21 = pd.read_csv(FROZEN_REGIONS21)
+    ai = pd.read_csv(FROZEN_ATLAS_INPUTS)
+    assert list(r21["region"]) == regs21, "regions21 order mismatch"
+    assert list(ai["region"]) == regs21, "atlas_inputs order mismatch"
+    for i, s in enumerate(FROZEN_AUD_ROW_ORDER):
+        assert np.max(np.abs(frozen_aud_idx[i] - r21[f"from_{s}"].to_numpy(dtype=float))) == 0.0
+        assert np.max(np.abs(frozen_aud_idx[i] - ai[f"src_{s}"].to_numpy(dtype=float))) == 0.0
 
     snap_df = pd.read_csv(FROZEN_SNAPSHOT)
     snap_row = snap_df[snap_df["path"].astype(str).str.contains("allen_index_zxx", na=False)].iloc[0]
@@ -246,14 +256,32 @@ def main() -> None:
         "%Y-%m-%d %H:%M:%S %Z (%z)"
     )
 
-    # Load frozen AUD 10x21 matrix from Codex v1/v3 audit CSVs and confirm exact self-consistency
-    r21 = pd.read_csv(FROZEN_REGIONS21)
-    ai = pd.read_csv(FROZEN_ATLAS_INPUTS)
-    assert list(r21["region"]) == regs21, "regions21 order mismatch"
-    assert list(ai["region"]) == regs21, "atlas_inputs order mismatch"
-    frozen_aud_idx = np.vstack([r21[f"from_{s}"].to_numpy(dtype=float) for s in FROZEN_AUD_ROW_ORDER])
-    for i, s in enumerate(FROZEN_AUD_ROW_ORDER):
-        assert np.max(np.abs(frozen_aud_idx[i] - ai[f"src_{s}"].to_numpy(dtype=float))) == 0.0
+    ondisk_xlbl: list[str] = []
+    ondisk_idx = None
+    raw_ondisk = b""
+    ondisk_sha = ""
+    ondisk_mtime_pt = ""
+    mat_header = ""
+    if args.legacy_mat is not None:
+        raw_ondisk = args.legacy_mat.read_bytes()
+        ondisk_sha = hashlib.sha256(raw_ondisk).hexdigest()
+        ondisk_stat = args.legacy_mat.stat()
+        ondisk_mtime_pt = dt.datetime.fromtimestamp(ondisk_stat.st_mtime, tz=pt).strftime(
+            "%Y-%m-%d %H:%M:%S %Z (%z)"
+        )
+        mat = sio.loadmat(args.legacy_mat, simplify_cells=True)
+        ondisk_xlbl = [str(x) for x in mat["xlbl"]]
+        assert [str(x) for x in mat["intersect_regs"]] == regs21
+        ondisk_idx = np.asarray(mat["index"], dtype=float)
+        mat_header = mat["__header__"].decode("latin1", errors="replace").strip()
+
+    if args.offline_check:
+        exp_csv = OUT_DIR / "allen_11_sources_experiment_ids.csv"
+        df_exp = pd.read_csv(exp_csv)
+        n_aud_exp = int(df_exp[df_exp["in_frozen_AUD_mat"] == True]["experiment_id"].nunique())
+        assert n_aud_exp == 82, f"Expected 82 frozen AUD WT experiments, got {n_aud_exp}"
+        print(f"OFFLINE CHECK PASS ({now_pt_str}): frozen AUD 10x21 CSV == regions21.csv == atlas_inputs.csv (max_diff=0.0, {n_aud_exp} WT exps).")
+        return
 
     # 2. Fetch Gitee repo provenance metadata
     gitee_meta = {"repo": "https://gitee.com/XiaoxingZhang/pixels", "files": {}, "commits": {}}
@@ -356,12 +384,12 @@ def main() -> None:
         )
         diff_ondisk = (
             float(np.max(np.abs(med - ondisk_idx[ondisk_xlbl.index(src)])))
-            if in_ondisk
+            if (in_ondisk and ondisk_idx is not None)
             else None
         )
         med_diff_ondisk = (
             float(np.median(np.abs(med - ondisk_idx[ondisk_xlbl.index(src)])))
-            if in_ondisk
+            if (in_ondisk and ondisk_idx is not None)
             else None
         )
 
@@ -445,15 +473,16 @@ def main() -> None:
     api_df.insert(0, "source_acronym", all_11_sources)
     api_df.to_csv(OUT_DIR / "allen_11x21_live_api_recomputed.csv", index=False)
 
-    # Compare frozen AUD vs on-disk VENT matrix for the 9 shared sources
+    # Compare frozen AUD vs optional legacy VENT matrix for shared sources
     shared_9 = [s for s in FROZEN_AUD_ROW_ORDER if s in ondisk_xlbl]
     shared_diffs = {}
-    for s in shared_9:
-        d = np.abs(
-            frozen_aud_idx[FROZEN_AUD_ROW_ORDER.index(s)]
-            - ondisk_idx[ondisk_xlbl.index(s)]
-        )
-        shared_diffs[s] = {"max_abs_diff": float(d.max()), "nonzero_cells": int((d > 0).sum())}
+    if ondisk_idx is not None:
+        for s in shared_9:
+            d = np.abs(
+                frozen_aud_idx[FROZEN_AUD_ROW_ORDER.index(s)]
+                - ondisk_idx[ondisk_xlbl.index(s)]
+            )
+            shared_diffs[s] = {"max_abs_diff": float(d.max()), "nonzero_cells": int((d > 0).sum())}
 
     # 7. Write structured manifest JSON
     manifest = {
@@ -477,7 +506,7 @@ def main() -> None:
                 ),
             },
             "ondisk_VENT_variant": {
-                "path": str(ONDISK_MAT),
+                "path": str(args.legacy_mat) if args.legacy_mat is not None else "(not provided; pass --legacy-mat to compare)",
                 "bytes": len(raw_ondisk),
                 "sha256": ondisk_sha,
                 "mtime_PT": ondisk_mtime_pt,
@@ -521,8 +550,9 @@ def main() -> None:
         "max_abs_diff_all_10_frozen_AUD_vs_live_api": float(
             max(r["max_abs_diff_vs_frozen_AUD"] for r in summary_rows if r["in_frozen_AUD_mat"])
         ),
-        "max_abs_diff_all_10_ondisk_VENT_vs_live_api": float(
-            max(r["max_abs_diff_vs_ondisk_VENT"] for r in summary_rows if r["in_ondisk_VENT_mat"])
+        "max_abs_diff_all_10_ondisk_VENT_vs_live_api": (
+            float(max(r["max_abs_diff_vs_ondisk_VENT"] for r in summary_rows if r["in_ondisk_VENT_mat"]))
+            if ondisk_idx is not None else None
         ),
         "vis_non_truncation_check": vis_check,
         "remaining_unrecorded_details": [

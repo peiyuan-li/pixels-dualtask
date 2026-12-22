@@ -25,10 +25,10 @@ import pandas as pd
 from scipy import stats as st
 
 DATA_ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 
 VAL = OUT_ROOT / "validation"
-AUD = OUT_ROOT.parent / "DualTask_Audit_20261217_v1"
+AUD = (OUT_ROOT / "inputs_audit") if (OUT_ROOT / "inputs_audit").exists() else (OUT_ROOT.parent / "DualTask_Audit_20261217_v1")
 ALLEN_CSV = Path(os.environ.get(
     "DUALTASK_ALLEN_CSV",
     str(OUT_ROOT / "methods" / "allen_provenance_20261219" / "allen_10x21_AUD_frozen_verified.csv"),
@@ -112,7 +112,8 @@ def compute_full_olf6_heldout(bm_df):
         refs = {}
         for grp in np.unique(ids // 10000):
             ix = np.where(ids // 10000 == grp)[0]
-            refs[decode(g["path"][0, ix[0]])] = (ids[ix] % 10000, regs[ix])
+            refs[decode(g["path"][0, ix[0]]).replace("\\", "/")] = (ids[ix] % 10000, regs[ix])
+    assert len(refs) == 100 and sum(len(u) for u, _ in refs.values()) == 22685
 
     rows = []
     for folder in sorted((DATA_ROOT / "DataSum").iterdir()):
@@ -122,7 +123,7 @@ def compute_full_olf6_heldout(bm_df):
         units = []
         labels = []
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
-            key = str(p.parent.relative_to(DATA_ROOT / "DataSum"))
+            key = p.parent.relative_to(DATA_ROOT / "DataSum").as_posix()
             if key not in refs:
                 continue
             uid, r = refs[key]

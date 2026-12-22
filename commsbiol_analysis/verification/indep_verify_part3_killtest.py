@@ -55,7 +55,7 @@ def load_neuronset():
         refs = {}
         for code in np.unique(ids // 10000):
             i = np.where(ids // 10000 == code)[0]
-            path = readstr(f, g["path"][0, i[0]])
+            path = readstr(f, g["path"][0, i[0]]).replace("\\", "/")
             refs[path] = (ids[i] % 10000, regs[i])
     return refs
 
@@ -88,7 +88,7 @@ def main():
         reg_list = []
         T = None
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
-            sub = str(p.parent.relative_to(ROOT / "DataSum"))
+            sub = p.parent.relative_to(ROOT / "DataSum").as_posix()
             if sub not in refs:
                 continue
             uid, reg = refs[sub]

@@ -34,7 +34,7 @@ import pandas as pd
 import scipy.stats as st
 
 DATA_ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 ALLEN_CSV = Path(os.environ.get(
     "DUALTASK_ALLEN_CSV",
     str(OUT_ROOT / "methods" / "allen_provenance_20261219" / "allen_10x21_AUD_frozen_verified.csv"),
@@ -46,7 +46,7 @@ EXPECTED_ALLEN_TARGETS = [
 ]
 VAL = OUT_ROOT / "validation"
 WORK = OUT_ROOT / "analysis_supp_20261218" / "step2_final_figures"
-BLOCK_SIG = OUT_ROOT.parent / "DualTask_Audit_20261217_v1" / "block_signal.csv"
+BLOCK_SIG = (OUT_ROOT / "inputs_audit" / "block_signal.csv") if (OUT_ROOT / "inputs_audit" / "block_signal.csv").exists() else (OUT_ROOT.parent / "DualTask_Audit_20261217_v1" / "block_signal.csv")
 WORK.mkdir(parents=True, exist_ok=True)
 
 sys.path.insert(0, str(OUT_ROOT / "scripts"))
@@ -69,7 +69,8 @@ def load_mid_sessions():
         refs = {}
         for grp in np.unique(ids // 10000):
             ix = np.where(ids // 10000 == grp)[0]
-            refs[decode_str(h, g["path"][0, ix[0]])] = (ids[ix] % 10000, regs[ix])
+            refs[decode_str(h, g["path"][0, ix[0]]).replace("\\", "/")] = (ids[ix] % 10000, regs[ix])
+    assert len(refs) == 100 and sum(len(u) for u, _ in refs.values()) == 22685
 
     out = []
     for folder in sorted((DATA_ROOT / "DataSum").iterdir()):
@@ -79,7 +80,7 @@ def load_mid_sessions():
         units = []
         labels = []
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
-            key = str(p.parent.relative_to(DATA_ROOT / "DataSum"))
+            key = p.parent.relative_to(DATA_ROOT / "DataSum").as_posix()
             if key not in refs:
                 continue
             uid, r = refs[key]

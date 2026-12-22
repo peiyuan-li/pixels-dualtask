@@ -10,6 +10,7 @@ Sources:
   - validation/multiple_testing_summary.csv
 """
 import json
+import os
 from datetime import datetime
 from itertools import product
 from pathlib import Path
@@ -18,8 +19,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats as st
 
-VAL = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation")
-OUT_DIR = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig3_20261218\step2_final_figures")
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
+VAL = OUT_ROOT / "validation"
+OUT_DIR = OUT_ROOT / "analysis_fig3_20261218" / "step2_final_figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 OUT_JSON = OUT_DIR / "fig3_plot_cache.json"
 

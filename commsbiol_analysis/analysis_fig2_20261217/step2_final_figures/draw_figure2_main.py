@@ -60,7 +60,7 @@ COL = {
     "MidShade": "#EAF3F5",
 }
 
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 BASE_DIR = OUT_ROOT / "analysis_fig2_20261217" / "step2_final_figures"
 FIG_DIR = OUT_ROOT / "figures"
 CACHE_PATH = BASE_DIR / "fig2_plot_cache.json"
