@@ -40,6 +40,12 @@ import prep_supp_aux as psa
 
 MICE = ["M31", "M32", "M33", "M34", "M36", "M37", "M38", "M39", "M40"]
 OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
+KNOWN_EMPTY_TRACKS = frozenset({
+    "M33_20201111_g0/M33_20201111_g0_imec0",
+    "M33_20201113_g0/M33_20201113_g0_imec0_cleaned",
+    "M38_20201212_g0/M38_20201212_g0_imec2",
+    "M40_20201217_g0/M40_20201217_g0_imec2",
+})
 EPOCHS_4 = ["in_samp", "mid", "in_resp", "late79"]
 EPOCHS_5 = ["early", "in_samp", "mid", "in_resp", "late79"]
 PAIRS = [("BC", "pB", "cBC"), ("GC", "pG", "cGC"), ("NC", "pN", "cNC")]
@@ -79,7 +85,18 @@ def compute_bad_block_session_override():
     assert len(refs) == 100 and sum(len(u) for u, _ in refs.values()) == 22685
 
     sdir = DATA_ROOT / "DataSum" / BAD_SESS
+    expected_tracks = {k for k in refs if k.split("/", 1)[0] == BAD_SESS}
+    expected_units = sum(len(refs[k][0]) for k in expected_tracks)
+    found_tracks = {p.parent.relative_to(DATA_ROOT / "DataSum").as_posix() for p in sdir.glob("*/FR_All_250ms.hdf5")}
+    missing_tracks = sorted(expected_tracks - found_tracks)
+    if missing_tracks:
+        raise RuntimeError(f"Missing {len(missing_tracks)} registered track(s) in {BAD_SESS}: {missing_tracks}")
+    unexpected_tracks = sorted((found_tracks - set(refs.keys())) - KNOWN_EMPTY_TRACKS)
+    if unexpected_tracks:
+        raise RuntimeError(f"Unexpected unregistered track(s) in {BAD_SESS}: {unexpected_tracks}")
+
     parts, labels, T = [], [], None
+    loaded_tracks = 0
     for p in sorted(sdir.glob("*/FR_All_250ms.hdf5")):
         rel = p.parent.relative_to(DATA_ROOT / "DataSum").as_posix()
         with h5py.File(p, "r") as h:
@@ -88,12 +105,23 @@ def compute_bad_block_session_override():
                 T = t
             assert (t[:, [4, 5, 6, 8, 12, 13]] == T[:, [4, 5, 6, 8, 12, 13]]).all()
             if rel not in refs:
-                continue
+                if rel in KNOWN_EMPTY_TRACKS:
+                    continue
+                raise RuntimeError(f"Unexpected unregistered track encountered in {BAD_SESS}: {rel}")
             uid, regs = refs[rel]
-            order = {int(k): idx for idx, k in enumerate(h["SU_id"][0])}
+            su_all = h["SU_id"][0].astype(int)
+            missing_su = np.setdiff1d(uid, su_all)
+            if len(missing_su) > 0:
+                raise RuntimeError(f"Missing {len(missing_su)} registered SU_id(s) in {rel}: {missing_su[:5].tolist()}")
+            order = {int(k): idx for idx, k in enumerate(su_all)}
             x = h["FR_All"][:]
             parts.append(x[[order[k] for k in uid]])
             labels.extend(regs)
+            loaded_tracks += 1
+    if loaded_tracks != len(expected_tracks) or len(labels) != expected_units:
+        raise RuntimeError(
+            f"Single-session integrity check failed in {BAD_SESS}: tracks={loaded_tracks}/{len(expected_tracks)}, units={len(labels)}/{expected_units}."
+        )
 
     n = len(T) // 24 * 24
     assert n == 216

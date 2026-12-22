@@ -57,6 +57,12 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 OUT_JSON = OUT_DIR / "fig4_plot_cache.json"
 
 OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
+KNOWN_EMPTY_TRACKS = frozenset({
+    "M33_20201111_g0/M33_20201111_g0_imec0",
+    "M33_20201113_g0/M33_20201113_g0_imec0_cleaned",
+    "M38_20201212_g0/M38_20201212_g0_imec2",
+    "M40_20201217_g0/M40_20201217_g0_imec2",
+})
 
 
 def exact_wilcoxon(x, null_value=0.0):
@@ -115,20 +121,49 @@ def compute_full_olf6_heldout(bm_df):
             refs[decode(g["path"][0, ix[0]]).replace("\\", "/")] = (ids[ix] % 10000, regs[ix])
     assert len(refs) == 100 and sum(len(u) for u, _ in refs.values()) == 22685
 
+    datasum = DATA_ROOT / "DataSum"
+    expected_tracks = {k for k in refs if k.split("/", 1)[0] in target_sessions}
+    expected_units = sum(len(refs[k][0]) for k in expected_tracks)
+    found_tracks = set()
+    for sname in sorted(target_sessions):
+        sdir = datasum / sname
+        if not sdir.is_dir():
+            raise FileNotFoundError(f"Expected target session directory missing: {sdir}")
+        for p in sdir.glob("*/FR_All_250ms.hdf5"):
+            found_tracks.add(p.parent.relative_to(datasum).as_posix())
+    missing_tracks = sorted(expected_tracks - found_tracks)
+    if missing_tracks:
+        raise RuntimeError(
+            f"Missing {len(missing_tracks)}/{len(expected_tracks)} registered track(s) in Fig. 4d target sessions: {missing_tracks[:5]}"
+        )
+    unexpected_tracks = sorted((found_tracks - set(refs.keys())) - KNOWN_EMPTY_TRACKS)
+    if unexpected_tracks:
+        raise RuntimeError(f"Unexpected unregistered track(s) in Fig. 4d target sessions: {unexpected_tracks[:5]}")
+
     rows = []
-    for folder in sorted((DATA_ROOT / "DataSum").iterdir()):
+    loaded_tracks = 0
+    loaded_units = 0
+    seen_sessions = set()
+    for folder in sorted(datasum.iterdir()):
         if folder.name not in target_sessions:
             continue
+        seen_sessions.add(folder.name)
         trials = None
         units = []
         labels = []
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
-            key = p.parent.relative_to(DATA_ROOT / "DataSum").as_posix()
+            key = p.parent.relative_to(datasum).as_posix()
             if key not in refs:
-                continue
+                if key in KNOWN_EMPTY_TRACKS:
+                    continue
+                raise RuntimeError(f"Unexpected unregistered track encountered: {key}")
             uid, r = refs[key]
             with h5py.File(p, "r") as h:
-                pos = {int(c): i for i, c in enumerate(h["SU_id"][0])}
+                su_all = h["SU_id"][0].astype(int)
+                missing_su = np.setdiff1d(uid, su_all)
+                if len(missing_su) > 0:
+                    raise RuntimeError(f"Missing {len(missing_su)} registered SU_id(s) in {key}: {missing_su[:5].tolist()}")
+                pos = {int(c): i for i, c in enumerate(su_all)}
                 tr = h["Trials"][:].T.astype(int)
                 if trials is None:
                     trials = tr
@@ -136,6 +171,8 @@ def compute_full_olf6_heldout(bm_df):
                 # mid 4-6 s = bins 28..35 (28:36)
                 units.append(x[:, 28:36].mean(axis=1, dtype=float).T)
                 labels.extend(r)
+                loaded_tracks += 1
+                loaded_units += len(uid)
         K = len(trials) // 24
         ix = np.arange(K * 24).reshape(K, 24)
         ind = np.stack([
@@ -160,6 +197,11 @@ def compute_full_olf6_heldout(bm_df):
                 "ev_G_olf_full": float(auc[1]),
                 "ev_N_olf_full": float(auc[2]),
             })
+    if seen_sessions != target_sessions or loaded_tracks != len(expected_tracks) or loaded_units != expected_units:
+        raise RuntimeError(
+            f"Fig. 4d subset integrity check failed: sessions={len(seen_sessions)}/{len(target_sessions)}, "
+            f"tracks={loaded_tracks}/{len(expected_tracks)}, units={loaded_units}/{expected_units}."
+        )
     return pd.DataFrame(rows)
 
 

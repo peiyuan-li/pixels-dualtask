@@ -47,6 +47,14 @@ def readstr(f, a):
     return "".join(map(chr, f[a][:].ravel()))
 
 
+KNOWN_EMPTY_TRACKS = frozenset({
+    "M33_20201111_g0/M33_20201111_g0_imec0",
+    "M33_20201113_g0/M33_20201113_g0_imec0_cleaned",
+    "M38_20201212_g0/M38_20201212_g0_imec2",
+    "M40_20201217_g0/M40_20201217_g0_imec2",
+})
+
+
 def load_neuronset():
     with h5py.File(ROOT / "reactived-neuron.mat", "r") as f:
         g = f["NeuronSet_all"]
@@ -57,11 +65,27 @@ def load_neuronset():
             i = np.where(ids // 10000 == code)[0]
             path = readstr(f, g["path"][0, i[0]]).replace("\\", "/")
             refs[path] = (ids[i] % 10000, regs[i])
+    assert len(refs) == 100 and sum(len(v[0]) for v in refs.values()) == 22685, (
+        f"Expected 100 tracks and 22,685 units in NeuronSet_all, got {len(refs)} and {sum(len(v[0]) for v in refs.values())}"
+    )
     return refs
+
+
+def verify_datasum_tracks(data_root, refs):
+    datasum = Path(data_root) / "DataSum"
+    found = {p.parent.relative_to(datasum).as_posix() for p in datasum.glob("*/*/FR_All_250ms.hdf5")}
+    missing = sorted(set(refs.keys()) - found)
+    if missing:
+        raise RuntimeError(f"Missing {len(missing)}/100 registered FR_All_250ms.hdf5 track(s): {missing[:5]}")
+    unexpected = sorted((found - set(refs.keys())) - KNOWN_EMPTY_TRACKS)
+    if unexpected:
+        raise RuntimeError(f"Unexpected unregistered FR_All_250ms.hdf5 track(s): {unexpected[:5]}")
+    return found
 
 
 def main():
     refs = load_neuronset()
+    verify_datasum_tracks(ROOT, refs)
     OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
 
     # 1. Print base (-3..-1 s) from Part 2's geometry_denoised.csv
@@ -81,6 +105,8 @@ def main():
     epoch_defs = [("base", 0, 8), ("early", 16, 24), ("in_samp", 24, 28), ("mid", 28, 36), ("in_resp", 36, 40), ("late79", 40, 48)]
 
     folders = sorted([p for p in (ROOT / "DataSum").iterdir() if p.is_dir()])
+    loaded_tracks = 0
+    loaded_units = 0
     for folder in folders:
         name = folder.name
         mouse = name[:3]
@@ -90,10 +116,15 @@ def main():
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
             sub = p.parent.relative_to(ROOT / "DataSum").as_posix()
             if sub not in refs:
-                continue
+                if sub in KNOWN_EMPTY_TRACKS:
+                    continue
+                raise RuntimeError(f"Unexpected unregistered track encountered: {sub}")
             uid, reg = refs[sub]
             with h5py.File(p, "r") as f:
                 u = f["SU_id"][0].astype(int)
+                missing_su = np.setdiff1d(uid, u)
+                if len(missing_su) > 0:
+                    raise RuntimeError(f"Missing {len(missing_su)} registered SU_id(s) in {sub}: {missing_su[:5].tolist()}")
                 tr = f["Trials"][:].T.astype(int)
                 if T is None:
                     T = tr
@@ -102,6 +133,8 @@ def main():
                 x = f["FR_All"][ind, :, :].transpose(2, 1, 0).astype(np.float32)
                 fr_list.append(x)
                 reg_list.append(reg)
+                loaded_tracks += 1
+                loaded_units += len(uid)
 
         X_full = np.concatenate(fr_list, axis=2)
         regs = np.concatenate(reg_list)
@@ -202,6 +235,9 @@ def main():
                             auc_BT=float(np.mean(aucs_BT)), auc_TT=float(np.mean(aucs_TT)),
                             TT_minus_BT=float(np.mean(aucs_TT) - np.mean(aucs_BT)),
                         ))
+
+    if loaded_tracks != 100 or loaded_units != 22685:
+        raise RuntimeError(f"Cohort integrity check failed: {loaded_tracks}/100 tracks, {loaded_units}/22685 units.")
 
     df_bal = pd.DataFrame(bal_rows)
     df_pure = pd.DataFrame(pure_rows)

@@ -19,6 +19,12 @@ OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve()
 OUT = OUT_ROOT / "validation"
 
 OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
+KNOWN_EMPTY_TRACKS = frozenset({
+    "M33_20201111_g0/M33_20201111_g0_imec0",
+    "M33_20201113_g0/M33_20201113_g0_imec0_cleaned",
+    "M38_20201212_g0/M38_20201212_g0_imec2",
+    "M40_20201217_g0/M40_20201217_g0_imec2",
+})
 EPOCHS = [
     ("base", 0, 8),       # -3..-1 s
     ("early", 16, 24),    # 1..3 s
@@ -83,9 +89,44 @@ def load_neuronset():
     return refs
 
 
+def verify_datasum_tracks(data_root, refs, expected_tracks=None):
+    """Pre-check that every expected NeuronSet_all track exists under DataSum and only known empty tracks are unregistered."""
+    datasum = Path(data_root) / "DataSum"
+    if not datasum.is_dir():
+        raise FileNotFoundError(f"DataSum directory not found: {datasum}")
+    if expected_tracks is None:
+        expected = set(refs.keys())
+        found = {p.parent.relative_to(datasum).as_posix() for p in datasum.glob("*/*/FR_All_250ms.hdf5")}
+    else:
+        expected = set(expected_tracks)
+        sessions = sorted({k.split("/", 1)[0] for k in expected})
+        found = set()
+        for sname in sessions:
+            sdir = datasum / sname
+            if not sdir.is_dir():
+                raise FileNotFoundError(f"Expected session directory missing: {sdir}")
+            for p in sdir.glob("*/FR_All_250ms.hdf5"):
+                found.add(p.parent.relative_to(datasum).as_posix())
+    missing = sorted(expected - found)
+    if missing:
+        raise RuntimeError(
+            f"Missing {len(missing)}/{len(expected)} registered FR_All_250ms.hdf5 track(s) under {datasum}: {missing[:5]}"
+        )
+    unexpected = sorted((found - set(refs.keys())) - KNOWN_EMPTY_TRACKS)
+    if unexpected:
+        raise RuntimeError(
+            f"Found {len(unexpected)} unexpected unregistered FR_All_250ms.hdf5 track(s) under {datasum}: {unexpected[:5]}"
+        )
+    return found
+
+
 def load_all_sessions(quality=False):
     refs = load_neuronset()
+    verify_datasum_tracks(ROOT, refs)
     data = []
+    loaded_tracks = 0
+    loaded_units_raw = 0
+    loaded_units_kept = 0
     for folder in sorted([p for p in (ROOT / "DataSum").iterdir() if p.is_dir()]):
         name = folder.name
         mouse = name[:3]
@@ -94,26 +135,45 @@ def load_all_sessions(quality=False):
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
             sub = p.parent.relative_to(ROOT / "DataSum").as_posix()
             if sub not in refs:
-                continue
-            uid, reg = refs[sub]
-            if quality:
-                with h5py.File(p.parent / "goodWaveform.hdf5", "r") as wf:
-                    gw = wf["goodWaveform"][:]
-                keep = np.isin(uid, gw[0, gw[1] == 1])
-                uid, reg = uid[keep], reg[keep]
+                if sub in KNOWN_EMPTY_TRACKS:
+                    continue
+                raise RuntimeError(f"Unexpected unregistered track encountered: {sub}")
+            uid_raw, reg_raw = refs[sub]
             with h5py.File(p, "r") as f:
                 u = f["SU_id"][0].astype(int)
+                missing_su = np.setdiff1d(uid_raw, u)
+                if len(missing_su) > 0:
+                    raise RuntimeError(
+                        f"Missing {len(missing_su)} registered SU_id(s) in {sub}: {missing_su[:5].tolist()}"
+                    )
                 tr = f["Trials"][:].T.astype(int)
                 if T is None:
                     T = tr
+                uid, reg = uid_raw, reg_raw
+                if quality:
+                    with h5py.File(p.parent / "goodWaveform.hdf5", "r") as wf:
+                        gw = wf["goodWaveform"][:]
+                    keep = np.isin(uid, gw[0, gw[1] == 1])
+                    uid, reg = uid[keep], reg[keep]
                 lut = {a: i for i, a in enumerate(u)}
                 ind = [lut[a] for a in uid]
                 x = f["FR_All"][ind, :, :].transpose(2, 1, 0).astype(np.float32)
                 fr_list.append(x)
                 reg_list.append(reg)
+                loaded_tracks += 1
+                loaded_units_raw += len(uid_raw)
+                loaded_units_kept += len(uid)
         X = np.concatenate(fr_list, axis=2)  # (n_tr, 68, n_u)
         R = np.concatenate(reg_list)
         data.append((mouse, name, T, X, R))
+    if loaded_tracks != 100 or loaded_units_raw != 22685:
+        raise RuntimeError(
+            f"Cohort integrity check failed: loaded {loaded_tracks}/100 tracks and {loaded_units_raw}/22685 registered units."
+        )
+    if quality and loaded_units_kept != 21516:
+        raise RuntimeError(
+            f"QC cohort integrity check failed: kept {loaded_units_kept}/21516 goodWaveform units."
+        )
     return data
 
 

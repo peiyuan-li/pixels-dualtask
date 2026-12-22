@@ -106,10 +106,13 @@ def load_bit0_and_t3(session_folder):
 def build_table_s1_and_preflight():
     print("[1/4] Building Table_S1_Region_Coverage.csv & Fig. 1 Step 0 Preflight Manifest...")
     refs = s2.load_neuronset()
+    s2.verify_datasum_tracks(ROOT, refs)
     unit_records = []
     manifest_rows = []
     empty_tracks = []
     malformed_trials = []
+    total_valid_tracks = 0
+    total_valid_units = 0
 
     for folder in sorted([p for p in (ROOT / "DataSum").iterdir() if p.is_dir()]):
         sname = folder.name
@@ -132,12 +135,18 @@ def build_table_s1_and_preflight():
                     T_ref = tr
                 su_all = f["SU_id"][0].astype(int)
             if sub not in refs:
+                if sub not in s2.KNOWN_EMPTY_TRACKS:
+                    raise RuntimeError(f"Unexpected unregistered track encountered: {sub}")
                 sess_empty.append(p.parent.name)
                 empty_tracks.append(sub)
                 continue
             n_tracks_valid += 1
+            total_valid_tracks += 1
             uid, reg = refs[sub]
-            assert np.isin(uid, su_all).all(), f"Missing SU_id in {sub}"
+            missing_su = np.setdiff1d(uid, su_all)
+            if len(missing_su) > 0:
+                raise RuntimeError(f"Missing {len(missing_su)} registered SU_id(s) in {sub}: {missing_su[:5].tolist()}")
+            total_valid_units += len(uid)
             with h5py.File(p.parent / "goodWaveform.hdf5", "r") as wf:
                 gw = wf["goodWaveform"][:]
             qc_mask = np.isin(uid, gw[0, gw[1] == 1])
@@ -172,6 +181,13 @@ def build_table_s1_and_preflight():
             n_balanced_trials=n_blocks_24 * 24, n_dual_trials=n_dual, n_blank_trials=n_blank,
             has_events_hdf5=has_events,
         ))
+
+    if total_valid_tracks != 100 or total_valid_units != 22685:
+        raise RuntimeError(
+            f"Cohort integrity check failed in prep_plot_aux: {total_valid_tracks}/100 tracks, {total_valid_units}/22685 units."
+        )
+    if set(empty_tracks) != set(s2.KNOWN_EMPTY_TRACKS):
+        raise RuntimeError(f"Unexpected empty tracks set: {sorted(empty_tracks)}")
 
     udf = pd.DataFrame(unit_records, columns=["mouse", "session", "track", "region", "qc"])
     assert len(udf) == 22685, f"Expected 22685 units, got {len(udf)}"
