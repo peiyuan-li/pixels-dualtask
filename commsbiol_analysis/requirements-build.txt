@@ -1,0 +1,10 @@
+# Build interpreter (Python 3.14.0)
+# Used only by scripts/build_table_s2_xlsx.py and scripts/build_manuscript_deliverables.py.
+# Existing .xlsx files are read with the standard library (zipfile + xml.etree); openpyxl is NOT required.
+numpy==2.3.5
+scipy==1.17.1
+pandas==3.0.2
+xlsxwriter==3.2.9
+# Pillow 11.3.0 is present in this interpreter (used for preview rendering).
+# External tools for build_manuscript_deliverables.py: Google Chrome (HTML -> PDF);
+# optional: Microsoft Word (page counts / DOCX checks).

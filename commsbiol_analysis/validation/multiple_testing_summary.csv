@@ -1,0 +1,65 @@
+panel,family,target,metric,obs,p_raw,q_bh,p_holm,note
+Fig3AB,perm4999_4pools_x_4epochs,all_in_samp,rot_inter,0.1002837443549249,0.0014,0.0112,0.0098,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,all_mid,rot_inter,0.0597234957043985,0.0422,0.07502222222222223,,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,all_in_resp,rot_inter,0.0756829872802095,0.0244,0.055771428571428576,0.0488,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,all_late79,rot_inter,-0.0467381403318903,0.1224,0.15064615384615385,,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,olf6_in_samp,rot_inter,0.0786157457511624,0.003,0.016,0.018000000000000002,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,olf6_mid,rot_inter,0.0334037798621131,0.2762,0.31565714285714286,,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,olf6_in_resp,rot_inter,0.0976169682940516,0.004,0.016,0.02,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,olf6_late79,rot_inter,-0.0263602292768959,0.371,0.3957333333333333,,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,olf5_in_samp,rot_inter,0.0981106200897867,0.0006,0.0096,0.0048,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,olf5_mid,rot_inter,0.0535049152236652,0.0692,0.10501818181818182,,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,olf5_in_resp,rot_inter,0.0895564524210357,0.0108,0.028800000000000003,0.0324,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,olf5_late79,rot_inter,-0.0157145612874779,0.6016,0.6016,,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,other_in_samp,rot_inter,0.0973022845852707,0.0058,0.01856,0.0232,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,other_mid,rot_inter,0.06645222896959,0.0418,0.07502222222222223,,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,other_in_resp,rot_inter,0.0619952000160333,0.0722,0.10501818181818182,0.0722,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3AB,perm4999_4pools_x_4epochs,other_late79,rot_inter,-0.0514164420327614,0.1108,0.14773333333333333,,holm8 across 2 event epochs x 4 pools; q_bh across all 16 cells
+Fig3C,olf6_4edges_denCosBG,Drop1,d_denCosBG,-0.677796810608275,0.00390625,,0.015625,"N=9, pos=0; Holm across 4 transitions"
+Fig3C,olf6_4edges_denCosBG,Reb1,d_denCosBG,0.4254051761272491,0.01953125,,0.05859375,"N=9, pos=8; Holm across 4 transitions"
+Fig3C,olf6_4edges_denCosBG,Drop2,d_denCosBG,-0.6863974003962465,0.02734375,,0.05859375,"N=9, pos=1; Holm across 4 transitions"
+Fig3C,olf6_4edges_denCosBG,Reb2,d_denCosBG,0.5277016325479802,0.0390625,,0.05859375,"N=9, pos=7; Holm across 4 transitions"
+Fig2C,olf6_44bins_250ms,t=-0.875s,BN_minus_BG,0.06339205547538881,0.0390625,0.24553571428571427,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=-0.625s,BN_minus_BG,-0.0150532106782107,0.9453125,1.0,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=-0.375s,BN_minus_BG,-0.009833528739778774,1.0,1.0,1.0,"N=9, pos=4"
+Fig2C,olf6_44bins_250ms,t=-0.125s,BN_minus_BG,-0.011288630351130337,0.42578125,0.7805989583333334,1.0,"N=9, pos=2"
+Fig2C,olf6_44bins_250ms,t=0.125s,BN_minus_BG,0.019930455347121987,0.42578125,0.7805989583333334,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=0.375s,BN_minus_BG,0.019479417187750505,0.203125,0.6875,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=0.625s,BN_minus_BG,0.001952010181176843,1.0,1.0,1.0,"N=9, pos=3"
+Fig2C,olf6_44bins_250ms,t=0.875s,BN_minus_BG,-0.004084971741221775,0.9453125,1.0,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=1.125s,BN_minus_BG,0.02402031224947892,0.09765625,0.4296875,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=1.375s,BN_minus_BG,0.009612168310084983,0.4140625,0.7805989583333334,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=1.625s,BN_minus_BG,-0.0011218584656084779,0.8203125,1.0,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=1.875s,BN_minus_BG,0.010721325356742036,1.0,1.0,1.0,"N=9, pos=4"
+Fig2C,olf6_44bins_250ms,t=2.125s,BN_minus_BG,-0.02647819965528299,0.30078125,0.7784926470588235,1.0,"N=9, pos=3"
+Fig2C,olf6_44bins_250ms,t=2.375s,BN_minus_BG,0.012092903238736586,1.0,1.0,1.0,"N=9, pos=4"
+Fig2C,olf6_44bins_250ms,t=2.625s,BN_minus_BG,-0.0039776485088985035,1.0,1.0,1.0,"N=9, pos=3"
+Fig2C,olf6_44bins_250ms,t=2.875s,BN_minus_BG,0.02417115099406765,0.359375,0.7805989583333334,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=3.125s,BN_minus_BG,0.0697076919993587,0.00390625,0.057291666666666664,0.171875,"N=9, pos=9"
+Fig2C,olf6_44bins_250ms,t=3.375s,BN_minus_BG,0.1488007806236973,0.00390625,0.057291666666666664,0.171875,"N=9, pos=9"
+Fig2C,olf6_44bins_250ms,t=3.625s,BN_minus_BG,0.11199494949494948,0.0078125,0.0859375,0.3203125,"N=9, pos=8"
+Fig2C,olf6_44bins_250ms,t=3.875s,BN_minus_BG,0.007784040804874153,0.91015625,1.0,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=4.125s,BN_minus_BG,0.10122509820426487,0.00390625,0.057291666666666664,0.171875,"N=9, pos=9"
+Fig2C,olf6_44bins_250ms,t=4.375s,BN_minus_BG,0.06569547158088823,0.0546875,0.2673611111111111,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=4.625s,BN_minus_BG,0.03401051687510021,0.30078125,0.7784926470588235,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=4.875s,BN_minus_BG,0.03248897707231043,0.5703125,0.865301724137931,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=5.125s,BN_minus_BG,0.024054733846400514,0.49609375,0.8395432692307693,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=5.375s,BN_minus_BG,0.03502151976110309,0.25,0.7784926470588235,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=5.625s,BN_minus_BG,0.04025062129228799,0.42578125,0.7805989583333334,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=5.875s,BN_minus_BG,0.022344200937950913,0.546875,0.865301724137931,1.0,"N=9, pos=4"
+Fig2C,olf6_44bins_250ms,t=6.125s,BN_minus_BG,0.05593166285874619,0.01953125,0.171875,0.78125,"N=9, pos=8"
+Fig2C,olf6_44bins_250ms,t=6.375s,BN_minus_BG,0.04057654922238255,0.1640625,0.6015625,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=6.625s,BN_minus_BG,0.05103520322270323,0.0546875,0.2673611111111111,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=6.875s,BN_minus_BG,0.009409271284271289,0.8203125,1.0,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=7.125s,BN_minus_BG,-0.02021908068783073,0.5703125,0.865301724137931,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=7.375s,BN_minus_BG,0.029518899310565998,0.42578125,0.7805989583333334,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=7.625s,BN_minus_BG,-0.006573297458714118,0.91015625,1.0,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=7.875s,BN_minus_BG,-0.0026670474587141063,0.91015625,1.0,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=8.125s,BN_minus_BG,0.016047027817861166,0.65234375,0.9567708333333333,1.0,"N=9, pos=5"
+Fig2C,olf6_44bins_250ms,t=8.375s,BN_minus_BG,0.02331712461920796,0.30078125,0.7784926470588235,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=8.625s,BN_minus_BG,0.023551011103094446,0.49609375,0.8395432692307693,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=8.875s,BN_minus_BG,0.0396248947811448,0.12890625,0.515625,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=9.125s,BN_minus_BG,-0.003966124539041166,0.734375,1.0,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=9.375s,BN_minus_BG,0.03575053611511942,0.42578125,0.7805989583333334,1.0,"N=9, pos=6"
+Fig2C,olf6_44bins_250ms,t=9.625s,BN_minus_BG,0.062306347202180534,0.02734375,0.20052083333333334,1.0,"N=9, pos=7"
+Fig2C,olf6_44bins_250ms,t=9.875s,BN_minus_BG,-0.006725664381914366,0.734375,1.0,1.0,"N=9, pos=4"

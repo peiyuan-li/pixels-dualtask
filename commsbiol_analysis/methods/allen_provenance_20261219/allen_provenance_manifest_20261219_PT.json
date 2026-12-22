@@ -1,0 +1,562 @@
+{
+  "verified_at_PT": "2026-12-19 01:38:09 PST (-0800)",
+  "decision": "Retain frozen AUD version (2,139 B) for Fig. 4c and Supplementary Fig. 4a; archive full Allen API provenance.",
+  "files": {
+    "frozen_AUD_version": {
+      "path_at_audit_time": "F:\\Dual task\\allen_index_zxx.mat",
+      "bytes": 2139,
+      "sha256": "e1fcc25eab4013031ae8da6725c5e04b45fa981181312de46348ab2904138663",
+      "mtime_PT": "2026-12-17 17:01:59 PST (-0800)",
+      "row_order_xlbl": [
+        "AON",
+        "PIR",
+        "PAA",
+        "TT",
+        "AAA",
+        "AUD",
+        "NOT",
+        "LAT",
+        "RSP",
+        "VIS"
+      ],
+      "target_order_intersect_regs": [
+        "ACA",
+        "ACB",
+        "AI",
+        "AON",
+        "AUD",
+        "CP",
+        "DP",
+        "EPd",
+        "HIP",
+        "ILA",
+        "LS",
+        "MO",
+        "MSC",
+        "ORB",
+        "PIR",
+        "PL",
+        "RHP",
+        "RSP",
+        "SS",
+        "TT",
+        "VIS"
+      ],
+      "preserved_numeric_copies": [
+        "D:\\Data\\结题项目\\DualTask_Final_Analysis_20261217\\audit\\FigS4_review_20261218_v1\\regions21.csv",
+        "D:\\Data\\结题项目\\DualTask_Final_Analysis_20261217\\audit\\Fig4_revision_20261218_v3\\atlas_inputs.csv",
+        "D:\\Data\\结题项目\\DualTask_Final_Analysis_20261217\\methods\\allen_provenance_20261219\\allen_10x21_AUD_frozen_verified.csv"
+      ],
+      "n_unique_wt_experiments": 82
+    },
+    "ondisk_VENT_variant": {
+      "path": "F:\\Dual task\\allen_index_zxx.mat",
+      "bytes": 2144,
+      "sha256": "41f7251e4f7a9d76ae038984d6ebcdc446b962efc5c88e49a8fbec820c5816e6",
+      "mtime_PT": "2026-12-19 00:56:45 PST (-0800)",
+      "internal_mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Fri May 20 22:50:44 2022",
+      "row_order_xlbl": [
+        "PIR",
+        "AON",
+        "PAA",
+        "TT",
+        "AAA",
+        "RSP",
+        "NOT",
+        "VENT",
+        "VIS",
+        "LAT"
+      ],
+      "target_order_intersect_regs": [
+        "ACA",
+        "ACB",
+        "AI",
+        "AON",
+        "AUD",
+        "CP",
+        "DP",
+        "EPd",
+        "HIP",
+        "ILA",
+        "LS",
+        "MO",
+        "MSC",
+        "ORB",
+        "PIR",
+        "PL",
+        "RHP",
+        "RSP",
+        "SS",
+        "TT",
+        "VIS"
+      ],
+      "n_unique_wt_experiments": 82,
+      "warning": "Current file on F:\\Dual task\\ differs from frozen AUD version (AUD replaced by VENT, rows reordered, LAT/RSP 17th decimal differs by <=9.714e-17). Do not overwrite frozen Fig. S4a outputs with this file."
+    },
+    "shared_9_source_diffs_frozen_vs_ondisk": {
+      "AON": {
+        "max_abs_diff": 0.0,
+        "nonzero_cells": 0
+      },
+      "PIR": {
+        "max_abs_diff": 0.0,
+        "nonzero_cells": 0
+      },
+      "PAA": {
+        "max_abs_diff": 0.0,
+        "nonzero_cells": 0
+      },
+      "TT": {
+        "max_abs_diff": 0.0,
+        "nonzero_cells": 0
+      },
+      "AAA": {
+        "max_abs_diff": 0.0,
+        "nonzero_cells": 0
+      },
+      "NOT": {
+        "max_abs_diff": 0.0,
+        "nonzero_cells": 0
+      },
+      "LAT": {
+        "max_abs_diff": 5.0306980803327406e-17,
+        "nonzero_cells": 9
+      },
+      "RSP": {
+        "max_abs_diff": 9.71445146547012e-17,
+        "nonzero_cells": 9
+      },
+      "VIS": {
+        "max_abs_diff": 0.0,
+        "nonzero_cells": 0
+      }
+    }
+  },
+  "upstream_repository": {
+    "repo": "https://gitee.com/XiaoxingZhang/pixels",
+    "files": {
+      "allensdk/get_allen_sets.py": {
+        "sha": "d206b90d9844acbe17ad1305391ccfe6985eafdb",
+        "size": 1860,
+        "html_url": "https://gitee.com/XiaoxingZhang/pixels/blob/master/allensdk/get_allen_sets.py"
+      },
+      "allensdk/proj_mat.py": {
+        "sha": "3c323969bf33473caedab1a55f5b55f8ae5201e3",
+        "size": 1992,
+        "html_url": "https://gitee.com/XiaoxingZhang/pixels/blob/master/allensdk/proj_mat.py"
+      },
+      "allensdk/proj_mat_hier.py": {
+        "sha": "131b0229c54b4f7b32971d98aeb2a60fabbdde6f",
+        "size": 2642,
+        "html_url": "https://gitee.com/XiaoxingZhang/pixels/blob/master/allensdk/proj_mat_hier.py"
+      },
+      "align/reg_ccfid_mapping.m": {
+        "sha": "c7fa01ab98f98a03993cd0d50b879792afbf512f",
+        "size": 1047,
+        "html_url": "https://gitee.com/XiaoxingZhang/pixels/blob/master/align/reg_ccfid_mapping.m"
+      },
+      "jpsth/+wave/connectivity_proportion_GLM.m": {
+        "sha": "0d6464f9298218d8adde0c4fd1a92570e1676262",
+        "size": 20220,
+        "html_url": "https://gitee.com/XiaoxingZhang/pixels/blob/master/jpsth/+wave/connectivity_proportion_GLM.m"
+      },
+      "jpsth/+hier/dur_sens_ordinal_hierachy.m": {
+        "sha": "35c387975a32062e9d1093c19e0c920e25d35adb",
+        "size": 11967,
+        "html_url": "https://gitee.com/XiaoxingZhang/pixels/blob/master/jpsth/+hier/dur_sens_ordinal_hierachy.m"
+      }
+    },
+    "commits": {
+      "2c62d87d": {
+        "sha_full": "2c62d87d42572ebd2e9528e9cef25911612e32e2",
+        "date": "2022-02-18T10:07:40+08:00",
+        "message": "cross region proportion-connectivity correlation",
+        "files": [
+          "allensdk/proj_mat.py"
+        ]
+      },
+      "43d8feea": {
+        "sha_full": "43d8feea7163fd2fca740673a8f5a716dc4724e7",
+        "date": "2022-03-02T13:40:06+08:00",
+        "message": "further stresses duration and ordinal coding",
+        "files": [
+          "allensdk/get_allen_sets.py",
+          "allensdk/proj_mat.py",
+          "jpsth/+wave/connectivity_proportion_GLM.m",
+          "jpsth/allen_FC_coor.m"
+        ]
+      },
+      "0d203d6b": {
+        "sha_full": "0d203d6be5f837db67dcfc1c91ba8a37b75d9b16",
+        "date": "2022-11-15T17:02:46+08:00",
+        "message": "better handling preferred trials for selective neurons",
+        "files": [
+          "allensdk/proj_mat.py",
+          "allensdk/proj_mat_hier.py"
+        ]
+      }
+    }
+  },
+  "allen_parameters": {
+    "atlas_product_id": 5,
+    "atlas_product_name": "Allen Mouse Brain Connectivity Atlas",
+    "reference_ontology_id": 1,
+    "reference_structure_tree_file": "structure_tree_safe_2017.csv (from align/reg_ccfid_mapping.m; CCFv3 2017)",
+    "macro_root_ids": {
+      "CH_Cerebrum": 567,
+      "BS_Brain_stem": 343
+    },
+    "hierarchy_level_rule": "len(structure_id_path) == 7 (depth == 6)",
+    "injection_structure_set_id": 114512891,
+    "target_structure_set_id": 184527634,
+    "structure_sets_metadata": {
+      "114512891": {
+        "description": "List of Primary injection structures for Projection injection structure search",
+        "id": 114512891,
+        "name": "Mouse Connectivity - Projection Primary Injection Structures"
+      },
+      "184527634": {
+        "description": "List of valid structures for projection target search",
+        "id": 184527634,
+        "name": "Mouse Connectivity - Target Search"
+      },
+      "3": {
+        "description": "List of structures representing a areal level summary",
+        "id": 3,
+        "name": "Mouse - Areas"
+      },
+      "167587189": {
+        "description": "Curated list of non-overlapping substructures at a mid-ontology level",
+        "id": 167587189,
+        "name": "Brain – Summary Structures"
+      }
+    },
+    "cre": false,
+    "genotype_sex": "Wild-type male C57BL/6J",
+    "primary_structure_only": true,
+    "hemisphere_ids": [
+      3
+    ],
+    "hemisphere_meaning": "bilateral (both hemispheres); note pre-2022-11-15 proj_mat.py had misleading comment '# right hemisphere, ipsilateral'",
+    "is_injection": false,
+    "is_injection_meaning": "AllenSDK get_projection_matrix default excludes injection-site voxels even for self-targets",
+    "parameter": "projection_density",
+    "aggregation_across_experiments": "np.nanmedian(axis=0)",
+    "manual_region_merging": false
+  },
+  "total_unique_wt_experiments_11_sources": 91,
+  "max_abs_diff_all_10_frozen_AUD_vs_live_api": 1.121336096893133e-16,
+  "max_abs_diff_all_10_ondisk_VENT_vs_live_api": 9.400032835449323e-17,
+  "vis_non_truncation_check": {
+    "vis_unionize_total_rows": 558,
+    "vis_unionize_candidates_gt0p02": 558,
+    "vis_wt_overlap_with_proj_gt0p02": 55,
+    "service_wt_count": 47,
+    "missing_from_service_but_wt_in_unionize": 8,
+    "extra_vis_primary_by_max_summary_vol": [],
+    "note": "service:: returned 500 rows (potential API cap), but these 47 WT IDs reproduce the matrix to <1e-16; extra_vis_primary_by_max_summary_vol lists any additional WT VIS-primary experiments with proj_vol>0.02 not in the 47."
+  },
+  "remaining_unrecorded_details": [
+    "Exact original local mouse_connectivity_manifest.json download date and AllenSDK package version are not hardcoded in the Gitee scripts; reproduced against live Allen API on 2026-12-19 01:38:09 PST (-0800).",
+    "The final wrapper script extracting the 10 x 21 subset from proj_mat.hdf5 and saving allen_index_zxx.mat is not present in XiaoxingZhang/pixels."
+  ],
+  "sources_summary": [
+    {
+      "source_acronym": "AON",
+      "allen_id": 159,
+      "full_name": "Anterior olfactory nucleus",
+      "depth": 6,
+      "structure_id_path": "/997/8/567/688/695/698/159/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 0,
+      "ondisk_row_idx0": 1,
+      "n_wt_experiments": 3,
+      "single_experiment_source": false,
+      "service_total_rows": 11,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 6.982261990806649e-17,
+      "med_abs_diff_vs_frozen_AUD": 0.0,
+      "max_abs_diff_vs_ondisk_VENT": 6.982261990806649e-17,
+      "med_abs_diff_vs_ondisk_VENT": 0.0,
+      "api_min": 3.44997289216325e-06,
+      "api_max": 0.272963000075646,
+      "api_mean": 0.030822677695673546,
+      "self_target_value": 0.272963000075646,
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "121509711,114755099,113443572"
+    },
+    {
+      "source_acronym": "PIR",
+      "allen_id": 961,
+      "full_name": "Piriform area",
+      "depth": 6,
+      "structure_id_path": "/997/8/567/688/695/698/961/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 1,
+      "ondisk_row_idx0": 0,
+      "n_wt_experiments": 7,
+      "single_experiment_source": false,
+      "service_total_rows": 24,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 9.020562075079397e-17,
+      "med_abs_diff_vs_frozen_AUD": 0.0,
+      "max_abs_diff_vs_ondisk_VENT": 9.020562075079397e-17,
+      "med_abs_diff_vs_ondisk_VENT": 0.0,
+      "api_min": 4.02400747884954e-05,
+      "api_max": 0.211385174854272,
+      "api_mean": 0.039464618474613106,
+      "self_target_value": 0.211385174854272,
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "158374671,146857301,127907465,131068390,146984209,112307046,157654069"
+    },
+    {
+      "source_acronym": "PAA",
+      "allen_id": 788,
+      "full_name": "Piriform-amygdalar area",
+      "depth": 6,
+      "structure_id_path": "/997/8/567/688/695/698/788/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 2,
+      "ondisk_row_idx0": 2,
+      "n_wt_experiments": 1,
+      "single_experiment_source": true,
+      "service_total_rows": 1,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 9.400032835449323e-17,
+      "med_abs_diff_vs_frozen_AUD": 0.0,
+      "max_abs_diff_vs_ondisk_VENT": 9.400032835449323e-17,
+      "med_abs_diff_vs_ondisk_VENT": 0.0,
+      "api_min": 7.18791044628938e-05,
+      "api_max": 0.136624765574996,
+      "api_mean": 0.032602279515591415,
+      "self_target_value": "",
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "122641078"
+    },
+    {
+      "source_acronym": "TT",
+      "allen_id": 589,
+      "full_name": "Taenia tecta",
+      "depth": 6,
+      "structure_id_path": "/997/8/567/688/695/698/589/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 3,
+      "ondisk_row_idx0": 3,
+      "n_wt_experiments": 1,
+      "single_experiment_source": true,
+      "service_total_rows": 3,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 9.020562075079397e-17,
+      "med_abs_diff_vs_frozen_AUD": 0.0,
+      "max_abs_diff_vs_ondisk_VENT": 9.020562075079397e-17,
+      "med_abs_diff_vs_ondisk_VENT": 0.0,
+      "api_min": 1.49148015747355e-05,
+      "api_max": 0.279130811077885,
+      "api_mean": 0.06099560164169545,
+      "self_target_value": 0.259914559174871,
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "133286030"
+    },
+    {
+      "source_acronym": "AAA",
+      "allen_id": 23,
+      "full_name": "Anterior amygdalar area",
+      "depth": 6,
+      "structure_id_path": "/997/8/567/623/477/278/23/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 4,
+      "ondisk_row_idx0": 4,
+      "n_wt_experiments": 1,
+      "single_experiment_source": true,
+      "service_total_rows": 1,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 8.901299836105991e-17,
+      "med_abs_diff_vs_frozen_AUD": 0.0,
+      "max_abs_diff_vs_ondisk_VENT": 8.901299836105991e-17,
+      "med_abs_diff_vs_ondisk_VENT": 0.0,
+      "api_min": 2.2640109209745e-05,
+      "api_max": 0.0992833217104465,
+      "api_mean": 0.026157339968176544,
+      "self_target_value": "",
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "175372863"
+    },
+    {
+      "source_acronym": "AUD",
+      "allen_id": 247,
+      "full_name": "Auditory areas",
+      "depth": 6,
+      "structure_id_path": "/997/8/567/688/695/315/247/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": false,
+      "frozen_row_idx0": 5,
+      "ondisk_row_idx0": "",
+      "n_wt_experiments": 9,
+      "single_experiment_source": false,
+      "service_total_rows": 53,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 7.299391126258659e-17,
+      "med_abs_diff_vs_frozen_AUD": 9.974659986866641e-18,
+      "max_abs_diff_vs_ondisk_VENT": "",
+      "med_abs_diff_vs_ondisk_VENT": "",
+      "api_min": 2.51599777425961e-05,
+      "api_max": 0.153826466550867,
+      "api_mean": 0.008355193006176181,
+      "self_target_value": 0.153826466550867,
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "115958825,158314278,146858006,112881858,120491896,100149109,139519496,116903230,180073473"
+    },
+    {
+      "source_acronym": "NOT",
+      "allen_id": 628,
+      "full_name": "Nucleus of the optic tract",
+      "depth": 6,
+      "structure_id_path": "/997/8/343/313/323/1100/628/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 6,
+      "ondisk_row_idx0": 6,
+      "n_wt_experiments": 1,
+      "single_experiment_source": true,
+      "service_total_rows": 1,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 5.984795992119984e-17,
+      "med_abs_diff_vs_frozen_AUD": 0.0,
+      "max_abs_diff_vs_ondisk_VENT": 5.984795992119984e-17,
+      "med_abs_diff_vs_ondisk_VENT": 0.0,
+      "api_min": 0.0,
+      "api_max": 0.00425213998121783,
+      "api_mean": 0.00034866964540615226,
+      "self_target_value": "",
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "158915602"
+    },
+    {
+      "source_acronym": "LAT",
+      "allen_id": 138,
+      "full_name": "Lateral group of the dorsal thalamus",
+      "depth": 6,
+      "structure_id_path": "/997/8/343/1129/549/856/138/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 7,
+      "ondisk_row_idx0": 9,
+      "n_wt_experiments": 6,
+      "single_experiment_source": false,
+      "service_total_rows": 28,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 1.1202518947206475e-16,
+      "med_abs_diff_vs_frozen_AUD": 4.700016417724662e-17,
+      "max_abs_diff_vs_ondisk_VENT": 6.602791230436722e-17,
+      "med_abs_diff_vs_ondisk_VENT": 2.6454533008646308e-17,
+      "api_min": 4.222430929858855e-06,
+      "api_max": 0.009524276788528884,
+      "api_mean": 0.0017390494618953066,
+      "self_target_value": "",
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "146658879,174781014,100147785,272873704,266585624,180708524"
+    },
+    {
+      "source_acronym": "RSP",
+      "allen_id": 254,
+      "full_name": "Retrosplenial area",
+      "depth": 6,
+      "structure_id_path": "/997/8/567/688/695/315/254/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 8,
+      "ondisk_row_idx0": 5,
+      "n_wt_experiments": 6,
+      "single_experiment_source": false,
+      "service_total_rows": "",
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 1.121336096893133e-16,
+      "med_abs_diff_vs_frozen_AUD": 4.4885969940899884e-17,
+      "max_abs_diff_vs_ondisk_VENT": 8.294146619514109e-17,
+      "med_abs_diff_vs_ondisk_VENT": 3.1496073110703904e-17,
+      "api_min": 9.970485042679884e-06,
+      "api_max": 0.07050027682336116,
+      "api_mean": 0.0058843288753022424,
+      "self_target_value": 0.07050027682336116,
+      "retrieval_method": "ProjectionStructureUnionize(is_injection=true,254)+SectionDataSet(WT)+max_summary_vol",
+      "experiment_ids": "100140949,100148142,112229103,112424813,112595376,272916915"
+    },
+    {
+      "source_acronym": "VIS",
+      "allen_id": 669,
+      "full_name": "Visual areas",
+      "depth": 6,
+      "structure_id_path": "/997/8/567/688/695/315/669/",
+      "in_frozen_AUD_mat": true,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": 9,
+      "ondisk_row_idx0": 8,
+      "n_wt_experiments": 47,
+      "single_experiment_source": false,
+      "service_total_rows": 500,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": 9.096456227153382e-17,
+      "med_abs_diff_vs_frozen_AUD": 1.0408340855860843e-17,
+      "max_abs_diff_vs_ondisk_VENT": 9.096456227153382e-17,
+      "med_abs_diff_vs_ondisk_VENT": 1.0408340855860843e-17,
+      "api_min": 1.96342891938592e-05,
+      "api_max": 0.102938091914105,
+      "api_mean": 0.007760092095205234,
+      "self_target_value": 0.102938091914105,
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "180296424,100141796,114008926,127089669,309004492,126861679,309372716,307558646,113887162,100141599,307743253,307137980,307295727,309113907,307321674,120437703,307297141,307593747,114250546,307296433,127138787,307320960,116903968,100148503,112373830,307557934,113887868,146858755,309003780,146077302,126862385,100141219,157062358,304565427,272782668,304586645,100147853,638314843,174361040,277714322,277616630,277713580,304564721,277712166,304585910,272916202,304762965"
+    },
+    {
+      "source_acronym": "VENT",
+      "allen_id": 637,
+      "full_name": "Ventral group of the dorsal thalamus",
+      "depth": 6,
+      "structure_id_path": "/997/8/343/1129/549/864/637/",
+      "in_frozen_AUD_mat": false,
+      "in_ondisk_VENT_mat": true,
+      "frozen_row_idx0": "",
+      "ondisk_row_idx0": 7,
+      "n_wt_experiments": 9,
+      "single_experiment_source": false,
+      "service_total_rows": 28,
+      "strains": "C57BL/6J",
+      "genders": "M",
+      "nan_cells": 0,
+      "max_abs_diff_vs_frozen_AUD": "",
+      "med_abs_diff_vs_frozen_AUD": "",
+      "max_abs_diff_vs_ondisk_VENT": 9.400032835449323e-17,
+      "med_abs_diff_vs_ondisk_VENT": 2.1006417091906648e-17,
+      "api_min": 6.84084047515175e-06,
+      "api_max": 0.00951549877838429,
+      "api_mean": 0.0019392416092323683,
+      "self_target_value": "",
+      "retrieval_method": "service::mouse_connectivity_injection_structure(primary_structure_only=true,WT)",
+      "experiment_ids": "157063074,174736554,113884251,127797441,100141223,158375425,273025872,180628971,180707817"
+    }
+  ]
+}

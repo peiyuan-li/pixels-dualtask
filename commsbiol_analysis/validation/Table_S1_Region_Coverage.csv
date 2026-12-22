@@ -1,0 +1,48 @@
+rank,region,full_name,macro_group,is_olf6,n_units_total,n_units_qc,qc_fraction,n_mice_total,n_sessions_total,n_tracks_total,n_mice_ge10units,in_fig4a_ge4mice,in_fig4b_ge5mice,ge_100_units
+1,MO,Somatomotor areas,Isocortex,False,2375,2325,0.9789,9,24,39,9,True,True,True
+2,HIP,Hippocampal region,Hippocampal formation,False,2248,1958,0.871,9,25,40,9,True,True,True
+3,CP,Caudoputamen,Striatum & pallidum,False,1825,1656,0.9074,8,21,30,8,True,True,True
+4,SS,Somatosensory areas,Isocortex,False,1534,1468,0.957,8,15,23,8,True,True,True
+5,LAT,Lateral group of the dorsal thalamus,Thalamus,False,1515,1467,0.9683,7,11,11,7,True,True,True
+6,ORB,Orbital area,Prefrontal / Olfactory-associated,True,1208,1173,0.971,9,14,14,8,True,True,True
+7,ACA,Anterior cingulate area,Isocortex,False,988,963,0.9747,8,19,21,7,True,True,True
+8,LS,Lateral septal nucleus,Striatum & pallidum,False,902,862,0.9557,7,12,12,7,True,True,True
+9,ILA,Infralimbic area,Isocortex,False,901,885,0.9822,8,13,13,8,True,True,True
+10,PL,Prelimbic area,Isocortex,False,817,792,0.9694,8,15,15,8,True,True,True
+11,VENT,Ventral group of the dorsal thalamus,Thalamus,False,782,739,0.945,8,12,12,6,True,True,True
+12,AI,Agranular insular area,Isocortex,False,775,756,0.9755,9,16,19,9,True,True,True
+13,MED,Medial group of the dorsal thalamus,Thalamus,False,768,745,0.9701,5,6,6,5,True,True,True
+14,PIR,Piriform area,Olfactory areas,True,711,684,0.962,9,13,15,9,True,True,True
+15,RHP,Retrohippocampal region,Hippocampal formation,False,618,583,0.9434,6,8,8,6,True,True,True
+16,EPd,"Endopiriform nucleus, dorsal part",Olfactory areas,True,548,530,0.9672,9,14,16,9,True,True,True
+17,DP,Dorsal peduncular area,Olfactory areas,True,473,467,0.9873,8,12,12,7,True,True,True
+18,AUD,Auditory areas,Isocortex,False,471,421,0.8938,5,8,8,5,True,True,True
+19,MSC,Medial septal complex,Striatum & pallidum,False,444,423,0.9527,6,8,8,6,True,True,True
+20,TT,Taenia tecta,Olfactory areas,True,404,395,0.9777,8,11,11,7,True,True,True
+21,VIS,Visual areas,Isocortex,False,382,354,0.9267,8,12,12,7,True,True,True
+22,ILM,Intralaminar nuclei of the dorsal thalamus,Thalamus,False,307,301,0.9805,7,8,8,6,True,True,True
+23,ACB,Nucleus accumbens,Striatum & pallidum,False,232,219,0.944,7,12,14,6,True,True,True
+24,GENd,"Geniculate group, dorsal thalamus",Thalamus,False,222,215,0.9685,6,8,8,4,True,False,True
+25,RSP,Retrosplenial area,Isocortex,False,208,188,0.9038,6,7,7,6,True,True,True
+26,AON,Anterior olfactory nucleus,Olfactory areas,True,177,166,0.9379,2,3,3,2,False,False,True
+27,ZI,Zona incerta,Hypothalamus / Subthalamus,False,136,112,0.8235,5,8,8,4,True,False,True
+28,EPv,"Endopiriform nucleus, ventral part",Olfactory areas,False,108,105,0.9722,4,6,6,4,True,False,True
+29,TEa,Temporal association areas,Isocortex,False,83,79,0.9518,4,5,5,3,False,False,False
+30,GU,Gustatory areas,Isocortex,False,82,76,0.9268,3,3,3,2,False,False,False
+31,GENv,"Geniculate group, ventral thalamus",Thalamus,False,79,72,0.9114,2,3,3,2,False,False,False
+32,BLAa,"Basolateral amygdalar nucleus, anterior part",Amygdala / Cortical subplate,False,76,70,0.9211,3,3,3,1,False,False,False
+33,APN,Anterior pretectal nucleus,Midbrain,False,72,61,0.8472,2,2,2,1,False,False,False
+34,VISC,Visceral area,Isocortex,False,63,59,0.9365,2,2,2,1,False,False,False
+35,SH,Septohippocampal nucleus,Striatum & pallidum,False,57,55,0.9649,3,3,3,2,False,False,False
+36,ATN,Anterior group of the dorsal thalamus,Thalamus,False,37,37,1.0,2,2,2,1,False,False,False
+37,EPI,Epithalamus,Thalamus,False,16,16,1.0,2,2,2,1,False,False,False
+38,RT,Reticular nucleus of the thalamus,Thalamus,False,10,8,0.8,1,1,1,1,False,False,False
+39,GPi,"Globus pallidus, internal segment",Striatum & pallidum,False,9,9,1.0,1,1,1,0,False,False,False
+40,NOT,Nucleus of the optic tract,Midbrain,False,8,8,1.0,1,1,1,0,False,False,False
+41,BLAp,"Basolateral amygdalar nucleus, posterior part",Amygdala / Cortical subplate,False,4,4,1.0,1,1,1,0,False,False,False
+42,STN,Subthalamic nucleus,Hypothalamus / Subthalamus,False,3,3,1.0,1,1,1,0,False,False,False
+43,PP,Peripeduncular nucleus,Midbrain,False,2,2,1.0,1,1,1,0,False,False,False
+44,SPF,Subparafascicular nucleus,Thalamus,False,2,2,1.0,1,1,1,0,False,False,False
+45,ECT,Ectorhinal area,Isocortex,False,1,1,1.0,1,1,1,0,False,False,False
+46,MEPO,Median preoptic nucleus,Hypothalamus / Subthalamus,False,1,1,1.0,1,1,1,0,False,False,False
+47,OT,Olfactory tubercle,Olfactory areas,False,1,1,1.0,1,1,1,0,False,False,False
