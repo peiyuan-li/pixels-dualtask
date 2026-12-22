@@ -1,7 +1,7 @@
 # pixels-dualtask
 
 ## License
-This repository is released under the [Creative Commons Attribution-NonCommercial 4.0 International License, CC BY-NC 4.0]().
+This repository is released under the [Creative Commons Attribution-NonCommercial 4.0 International License, CC BY-NC 4.0](https://github.com/peiyuan-li/pixels-dualtask/blob/main/LICENSE).
 
 You are free to share and adapt the material for non-commercial purposes, provided that appropriate credit is given.
 
