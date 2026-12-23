@@ -1,63 +1,23 @@
-# PATH_MAP — Hard-Coded Default Paths in `commsbiol_analysis/`
+# PATH_MAP — Environment-Variable Overrides in `commsbiol_analysis/`
 
-Lines marked `env override = yes` honor `DUALTASK_DATA_ROOT`, `DUALTASK_OUT_ROOT`, or `DUALTASK_VERIFY_OUT` and require no manual edit. Scripts marked `no` default to the original lab workspace paths and can be updated locally if re-running from raw HDF5/MAT files.
+All `30` Python scripts in `commsbiol_analysis/` resolve workspace paths relative to `commsbiol_analysis/` by default (no hard-coded lab `D:\` paths required) and honor the following environment variables:
 
-| Script | Line | Default literal path | env override |
-| :--- | ---: | :--- | :---: |
-| `analysis_fig1_20261217/step2_final_figures/build_fig1_cache.py` | 6 | `F:\\Dual` | no |
-| `analysis_fig1_20261217/step2_final_figures/build_fig1_cache.py` | 19 | `F:\Dual` | yes |
-| `analysis_fig1_20261217/step2_final_figures/build_fig1_cache.py` | 20 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_fig1_20261217/step2_final_figures/draw_figure1_main.py` | 86 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_fig2_20261217/step2_final_figures/build_fig2_cache.py` | 21 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_fig2_20261217/step2_final_figures/draw_figure2_main.py` | 63 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_fig3_20261218/step0_preflight/run_fig3_preflight.py` | 14 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation` | no |
-| `analysis_fig3_20261218/step0_preflight/run_fig3_preflight.py` | 15 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig3_20261218\step0_preflight` | no |
-| `analysis_fig3_20261218/step2_final_figures/build_fig3_cache.py` | 4 | `D:\\Data\\结题项目\\DualTask_Final_Analysis_20261217\\analysis_fig3_20261218\\step2_final_figures\\fig3_plot_cache.json` | no |
-| `analysis_fig3_20261218/step2_final_figures/build_fig3_cache.py` | 21 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation` | no |
-| `analysis_fig3_20261218/step2_final_figures/build_fig3_cache.py` | 22 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig3_20261218\step2_final_figures` | no |
-| `analysis_fig3_20261218/step2_final_figures/draw_figure3_main.py` | 4 | `D:\\Data\\结题项目\\DualTask_Final_Analysis_20261217\\analysis_fig3_20261218\\step2_final_figures\\fig3_plot_cache.json` | no |
-| `analysis_fig3_20261218/step2_final_figures/draw_figure3_main.py` | 73 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig3_20261218\step2_final_figures` | no |
-| `analysis_fig3_20261218/step2_final_figures/draw_figure3_main.py` | 74 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\figures` | no |
-| `analysis_fig4_20261218/step0_preflight/run_fig4_preflight.py` | 14 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation` | no |
-| `analysis_fig4_20261218/step0_preflight/run_fig4_preflight.py` | 15 | `D:\Data\结题项目\DualTask_Audit_20261217_v1` | no |
-| `analysis_fig4_20261218/step0_preflight/run_fig4_preflight.py` | 16 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\methods\allen_provenance_20261219\allen_10x21_AUD_frozen_verified.csv` | no |
-| `analysis_fig4_20261218/step0_preflight/run_fig4_preflight.py` | 22 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig4_20261218\step0_preflight` | no |
-| `analysis_fig4_20261218/step2_final_figures/build_fig4_cache.py` | 27 | `F:\Dual` | yes |
-| `analysis_fig4_20261218/step2_final_figures/build_fig4_cache.py` | 28 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_fig4_20261218/step2_final_figures/draw_figure4_main.py` | 4 | `D:\\Data\\结题项目\\DualTask_Final_Analysis_20261217\\analysis_fig4_20261218\\step2_final_figures\\fig4_plot_cache.json` | no |
-| `analysis_fig4_20261218/step2_final_figures/draw_figure4_main.py` | 77 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_supp_20261218/step2_final_figures/build_figS1_cache.py` | 19 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_supp_20261218/step2_final_figures/build_figS2_cache.py` | 27 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_supp_20261218/step2_final_figures/build_figS3_cache.py` | 4 | `F:\\Dual` | no |
-| `analysis_supp_20261218/step2_final_figures/build_figS3_cache.py` | 32 | `F:\Dual` | yes |
-| `analysis_supp_20261218/step2_final_figures/build_figS3_cache.py` | 33 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_supp_20261218/step2_final_figures/build_figS4_cache.py` | 36 | `F:\Dual` | yes |
-| `analysis_supp_20261218/step2_final_figures/build_figS4_cache.py` | 37 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_supp_20261218/step2_final_figures/draw_figureS1_supp.py` | 32 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_supp_20261218/step2_final_figures/draw_figureS2_supp.py` | 33 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_supp_20261218/step2_final_figures/draw_figureS3_supp.py` | 41 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `analysis_supp_20261218/step2_final_figures/draw_figureS4_supp.py` | 33 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `methods/allen_provenance_20261219/verify_allen_provenance_20261219.py` | 6 | `F:\\Dual` | no |
-| `methods/allen_provenance_20261219/verify_allen_provenance_20261219.py` | 33 | `F:\Dual` | no |
-| `methods/allen_provenance_20261219/verify_allen_provenance_20261219.py` | 35 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | no |
-| `methods/allen_provenance_20261219/verify_allen_provenance_20261219.py` | 464 | `F:\Dual` | no |
-| `methods/allen_provenance_20261219/verify_allen_provenance_20261219.py` | 491 | `F:\\Dual` | no |
-| `scripts/build_table_s2_xlsx.py` | 3 | `C:\\Python314\\python.exe` | no |
-| `scripts/build_table_s2_xlsx.py` | 21 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | no |
-| `scripts/export_source_data_xlsx.py` | 16 | `F:\Dual` | yes |
-| `scripts/export_source_data_xlsx.py` | 17 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `scripts/export_supp_tables_and_source_data.py` | 18 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `scripts/patch_v3_audit_fixes.py` | 30 | `F:\Dual` | no |
-| `scripts/patch_v3_audit_fixes.py` | 31 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation` | no |
-| `scripts/prep_plot_aux.py` | 31 | `F:\Dual` | no |
-| `scripts/prep_plot_aux.py` | 32 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation` | no |
-| `scripts/prep_plot_aux.py` | 33 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig1_20261217\step0_preflight` | no |
-| `scripts/prep_supp_aux.py` | 4 | `F:\Dual` | no |
-| `scripts/prep_supp_aux.py` | 29 | `F:\Dual` | yes |
-| `scripts/prep_supp_aux.py` | 30 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217` | yes |
-| `scripts/step2_rotation_validation.py` | 7 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation\` | no |
-| `scripts/step2_rotation_validation.py` | 16 | `F:\Dual` | no |
-| `scripts/step2_rotation_validation.py` | 17 | `D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation` | no |
-| `verification/indep_verify_part1.py` | 17 | `F:\Dual` | yes |
-| `verification/indep_verify_part2.py` | 16 | `F:\Dual` | yes |
-| `verification/indep_verify_part3_killtest.py` | 19 | `F:\Dual` | yes |
+| Variable | Scope | Default when unset |
+| :--- | :--- | :--- |
+| `DUALTASK_OUT_ROOT` | Output & intermediate workspace (`validation/`, `inputs_audit/`, `figures/`, `analysis_*/`) | `commsbiol_analysis/` (auto-detected from `__file__`) |
+| `DUALTASK_DATA_ROOT` | Read-only extracted ScienceDB dataset directory containing `DataSum/`, `reactived-neuron.mat`, `session_behavior.mat` | `F:\Dual task` (override on Linux/macOS or any custom path) |
+| `DUALTASK_ALLEN_CSV` | Archived bilateral `AUD` 10 × 21 Allen projection matrix CSV | `<DUALTASK_OUT_ROOT>/methods/allen_provenance_20261219/allen_10x21_AUD_frozen_verified.csv` |
+| `DUALTASK_INPUTS_AUDIT_DIR` | Optional override for the `16` auxiliary CSVs (`build_table_s2_xlsx.py`) | `<DUALTASK_OUT_ROOT>/inputs_audit/` |
+| `DUALTASK_VERIFY_OUT` | Output directory for `verification/indep_verify_part1..3.py` | `<commsbiol_analysis>/verification/verify_out` |
+
+## Cross-Platform Track Key Normalization & Integrity Checks
+
+`reactived-neuron.mat` stores 100 registered tracks (`22,685` single units) with Windows backslashes (`M31_20201026_g0\M31_20201026_g0_imec0`), alongside 4 documented empty tracks (`M33_20201111_g0/M33_20201111_g0_imec0`, `M33_20201113_g0/M33_20201113_g0_imec0_cleaned`, `M38_20201212_g0/M38_20201212_g0_imec2`, `M40_20201217_g0/M40_20201217_g0_imec2`).
+
+- **Full-cohort scripts** (`step2_rotation_validation.py`, `patch_v3_audit_fixes.py`, `prep_plot_aux.py`, `prep_supp_aux.py`, `build_figS4_cache.py`, `verification/indep_verify_part1..3.py`): normalize both `NeuronSet_all` and `DataSum` track keys to POSIX `/`, assert `100` tracks / `22,685` units in `NeuronSet_all`, pre-check the `DataSum` intersection (`100/100` registered tracks present; only the 4 documented empty tracks permitted as unregistered), verify per-track `SU_id` coverage, and assert `100` loaded tracks / `22,685` registered units (`21,516` under `goodWaveform == 1` QC) with explicit `RuntimeError` on any missing track or unit.
+- **Subset / single-session scripts** (`build_fig4_cache.py` for the 21 baseline-matching sessions; `build_figS3_cache.py` for `M36_20201126_g0`): assert `NeuronSet_all` (`100` tracks / `22,685` units) and pre-check exact expected registered-track and `SU_id` coverage for their target sessions.
+- **Behavior/hardware-only script** (`build_fig1_cache.py`): reads `Trials` and `events.hdf5` across the 26 sessions without indexing `NeuronSet_all`.
+
+## Optional Historical Comparison Flag
+
+- `methods/allen_provenance_20261219/verify_allen_provenance_20261219.py` runs directly against the bundled `allen_10x21_AUD_frozen_verified.csv` and `inputs_audit/` CSVs (`--offline-check` for offline verification; omit for live Allen API check). Pass `--legacy-mat PATH` only when comparing against the superseded local `VENT` variant of `allen_index_zxx.mat`.

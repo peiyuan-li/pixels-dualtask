@@ -1,7 +1,7 @@
-"""
+r"""
 Workstream A2: Supplementary Figures (Fig. S1-S3) & Table S1 Auxiliary Computation
 Strictly obeys all v3.1/v3.3 audit rules and the 5 data traps in AGENTS.md:
-  - F:\Dual task\ strictly read-only
+  - DUALTASK_DATA_ROOT strictly read-only
   - goodWaveform.hdf5 matched by SU_id (never positional row slice)
   - Excludes 2 malformed outer-test trials (col5 == 6) for outer-test 2-way ANOVA
   - Exact two-sided paired Wilcoxon signed-rank test (|x| <= 1e-12 dropped,
@@ -27,7 +27,7 @@ import scipy.stats as st
 import h5py
 
 DATA_ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[1])))
 VAL = OUT_ROOT / "validation"
 VAL.mkdir(parents=True, exist_ok=True)
 
@@ -177,6 +177,7 @@ def anova2x2_type3_vectorized(Y, s_idx, t_idx):
 def run_outer_test_anova():
     print("[1/5] Computing outer-test (9-10 s & 9.0-9.5 s) Type-III 2-way ANOVA (S x T) on locked 22,685 / 21,516 QC units...")
     refs = s2.load_neuronset()
+    s2.verify_datasum_tracks(DATA_ROOT, refs)
     unit_rows = []
 
     windows = [
@@ -191,6 +192,7 @@ def run_outer_test_anova():
     ]
 
     folders = sorted([p for p in (DATA_ROOT / "DataSum").iterdir() if p.is_dir()])
+    loaded_tracks = 0
     tot_units = 0
     tot_qc = 0
     for folder in folders:
@@ -201,12 +203,19 @@ def run_outer_test_anova():
         qc_list = []
         T_ref = None
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
-            sub = str(p.parent.relative_to(DATA_ROOT / "DataSum"))
+            sub = p.parent.relative_to(DATA_ROOT / "DataSum").as_posix()
             if sub not in refs:
-                continue
+                if sub in s2.KNOWN_EMPTY_TRACKS:
+                    continue
+                raise RuntimeError(f"Unexpected unregistered track encountered: {sub}")
             uid, reg = refs[sub]
             with h5py.File(p, "r") as f:
                 u = f["SU_id"][0].astype(int)
+                missing_su = np.setdiff1d(uid, u)
+                if len(missing_su) > 0:
+                    raise RuntimeError(
+                        f"Missing {len(missing_su)} registered SU_id(s) in {sub}: {missing_su[:5].tolist()}"
+                    )
                 tr = f["Trials"][:].T.astype(int)
                 if T_ref is None:
                     T_ref = tr
@@ -219,6 +228,7 @@ def run_outer_test_anova():
             fr_list.append(x)
             reg_list.append(reg)
             qc_list.append(qc)
+            loaded_tracks += 1
 
         X_full = np.concatenate(fr_list, axis=2)  # n_trials x 68 x n_u
         regs = np.concatenate(reg_list)
@@ -274,6 +284,8 @@ def run_outer_test_anova():
                         mean_om2_ST=float(np.mean(omST[ok])),
                     ))
 
+    if loaded_tracks != 100:
+        raise RuntimeError(f"Cohort integrity check failed in run_outer_test_anova: loaded {loaded_tracks}/100 tracks.")
     assert tot_units == 22685, f"Expected 22685, got {tot_units}"
     assert tot_qc == 21516, f"Expected 21516, got {tot_qc}"
     df = pd.DataFrame(unit_rows)

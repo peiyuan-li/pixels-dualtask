@@ -5,21 +5,23 @@ Outputs:
   - analysis_fig4_20261218/step0_preflight/step0_preflight_summary.json
 """
 import json
+import os
 from itertools import product
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy import stats as st
 
-VAL = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation")
-AUD = Path(r"D:\Data\结题项目\DualTask_Audit_20261217_v1")
-ALLEN_CSV = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\methods\allen_provenance_20261219\allen_10x21_AUD_frozen_verified.csv")
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
+VAL = OUT_ROOT / "validation"
+AUD = (OUT_ROOT / "inputs_audit") if (OUT_ROOT / "inputs_audit").exists() else (OUT_ROOT.parent / "DualTask_Audit_20261217_v1")
+ALLEN_CSV = Path(os.environ.get("DUALTASK_ALLEN_CSV", str(OUT_ROOT / "methods" / "allen_provenance_20261219" / "allen_10x21_AUD_frozen_verified.csv")))
 EXPECTED_ALLEN_SOURCES = ["AON", "PIR", "PAA", "TT", "AAA", "AUD", "NOT", "LAT", "RSP", "VIS"]
 EXPECTED_ALLEN_TARGETS = [
     "ACA", "ACB", "AI", "AON", "AUD", "CP", "DP", "EPd", "HIP", "ILA",
     "LS", "MO", "MSC", "ORB", "PIR", "PL", "RHP", "RSP", "SS", "TT", "VIS",
 ]
-OUT_DIR = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\analysis_fig4_20261218\step0_preflight")
+OUT_DIR = OUT_ROOT / "analysis_fig4_20261218" / "step0_preflight"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

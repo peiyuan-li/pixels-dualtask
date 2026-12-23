@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 import scipy.stats as st
 
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 VAL = OUT_ROOT / "validation"
 WORK = OUT_ROOT / "analysis_supp_20261218" / "step2_final_figures"
 WORK.mkdir(parents=True, exist_ok=True)

@@ -30,7 +30,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 WORK = OUT_ROOT / "analysis_supp_20261218" / "step2_final_figures"
 FIG_DIR = OUT_ROOT / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)

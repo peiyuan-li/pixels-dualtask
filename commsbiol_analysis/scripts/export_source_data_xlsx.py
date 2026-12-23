@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape
 import pandas as pd
 
 DATA_ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[1])))
 ALLEN_CSV = Path(os.environ.get(
     "DUALTASK_ALLEN_CSV",
     str(OUT_ROOT / "methods" / "allen_provenance_20261219" / "allen_10x21_AUD_frozen_verified.csv"),
@@ -25,8 +25,8 @@ EXPECTED_ALLEN_TARGETS = [
     "LS", "MO", "MSC", "ORB", "PIR", "PL", "RHP", "RSP", "SS", "TT", "VIS",
 ]
 VAL = OUT_ROOT / "validation"
-BEH = OUT_ROOT.parent / "DualTask_Literature_Audit_20261217_v1" / "behavior.csv"
-AUD = OUT_ROOT.parent / "DualTask_Audit_20261217_v1"
+BEH = (OUT_ROOT / "inputs_audit" / "behavior.csv") if (OUT_ROOT / "inputs_audit" / "behavior.csv").exists() else (OUT_ROOT.parent / "DualTask_Literature_Audit_20261217_v1" / "behavior.csv")
+AUD = (OUT_ROOT / "inputs_audit") if (OUT_ROOT / "inputs_audit").exists() else (OUT_ROOT.parent / "DualTask_Audit_20261217_v1")
 OUT_XLSX = OUT_ROOT / "figures" / "Source_Data_Fig1_to_Fig4.xlsx"
 OUT_XLSX.parent.mkdir(parents=True, exist_ok=True)
 
@@ -146,11 +146,18 @@ def main():
     psens = pd.read_csv(VAL / "fig1_beh_paired_sensitivity.csv")
 
     pfa = fig1_cache["panel_e"]["paired_fa_cr_14sess"]
+    fig1e_size_df = pd.DataFrame(pfa["hypergeom_size_check"]["session_rows"])
+    mouse_sess_counts = fig1e_size_df.groupby("mouse")["session"].nunique().to_dict()
+    assert [mouse_sess_counts[m] for m in pfa["mice"]] == [1, 2, 1, 3, 4, 3], (
+        f"Unexpected per-mouse paired session counts: {mouse_sess_counts}"
+    )
+    assert sum(mouse_sess_counts[m] for m in pfa["mice"]) == int(pfa["n_sessions"]) == 14
     fig1e_paired_rows = []
     for i, m in enumerate(pfa["mice"]):
         fig1e_paired_rows.append({
             "mouse": m,
-            "n_sessions_paired": pfa["n_sessions"],
+            "n_sessions_paired_total": pfa["n_sessions"],
+            "n_sessions_mouse": int(mouse_sess_counts[m]),
             "CR_out_lick": pfa["out_lick"]["CR"][i],
             "FA_out_lick": pfa["out_lick"]["FA"][i],
             "delta_out_lick": pfa["out_lick"]["FA"][i] - pfa["out_lick"]["CR"][i],
@@ -162,7 +169,6 @@ def main():
             "delta_c": pfa["c"]["FA"][i] - pfa["c"]["CR"][i],
         })
     fig1e_paired_df = pd.DataFrame(fig1e_paired_rows)
-    fig1e_size_df = pd.DataFrame(pfa["hypergeom_size_check"]["session_rows"])
 
     # --- Figure 2 sheets ---
     gs = pd.read_csv(VAL / "geometry_and_sensitivity.csv")

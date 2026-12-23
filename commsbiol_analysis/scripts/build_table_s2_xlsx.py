@@ -1,6 +1,6 @@
 """Build publication-grade, filterable Table_S2_Complete_Statistics.xlsx (v2.2, 2026-12-21 PST).
 
-Run with: C:\\Python314\\python.exe -B (uses stdlib zip/xml reader + pandas + numpy + scipy + xlsxwriter).
+Run with: <build-python> -B (uses stdlib zip/xml reader + pandas + numpy + scipy + xlsxwriter).
 Does NOT modify any frozen Source Data workbook, figure, validation CSV, or v1 snapshot.
 Pulls every mouse-level statistic (N, m, pos/m, pos/N, W, mean, SEM, 95% t CI, exact two-sided
 paired Wilcoxon p) dynamically from deliverable Source Data sheets and archived companion tables,
@@ -8,6 +8,7 @@ and embeds the 5 small companion datasets as self-contained sheets (9 sheets tot
 """
 from decimal import Decimal, ROUND_HALF_UP
 from itertools import product
+import os
 from pathlib import Path
 import re
 import zipfile
@@ -18,12 +19,25 @@ import pandas as pd
 from scipy import stats
 import xlsxwriter
 
-ROOT = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217")
+ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[1])))
 VAL = ROOT / "validation"
 SUPP = ROOT / "analysis_supp_20261218" / "step2_final_figures"
-AUD1 = ROOT / "audit" / "Fig1_revision_20261218_v2"
-AUDS2 = ROOT / "audit" / "FigS2_review_20261218_v1"
-AUD_FM = ROOT / "audit" / "FullManuscript_review_20261220_v1"
+_INPUTS_AUDIT = os.environ.get("DUALTASK_INPUTS_AUDIT_DIR")
+if _INPUTS_AUDIT:
+    _IA = Path(_INPUTS_AUDIT)
+    AUD1 = _IA
+    AUDS2 = _IA
+    AUD_FM = _IA
+else:
+    _IA_LOCAL = ROOT / "inputs_audit"
+    if _IA_LOCAL.exists():
+        AUD1 = _IA_LOCAL
+        AUDS2 = _IA_LOCAL
+        AUD_FM = _IA_LOCAL
+    else:
+        AUD1 = ROOT / "audit" / "Fig1_revision_20261218_v2"
+        AUDS2 = ROOT / "audit" / "FigS2_review_20261218_v1"
+        AUD_FM = ROOT / "audit" / "FullManuscript_review_20261220_v1"
 
 SRC_MAIN = ROOT / "figures" / "Source_Data_Fig1_to_Fig4.xlsx"
 SRC_SUPP = ROOT / "figures" / "Source_Data_Supplementary_FigS1_to_FigS4.xlsx"
@@ -1106,7 +1120,7 @@ for cond, win, wlbl in [
     cs = c_sum[(c_sum.condition == cond) & (c_sum.window == win) & (c_sum.subset == "all_22685")].iloc[0]
     add_s("Fig. S2", "S2c", "ALL (22,685 u; raw FR)", wlbl,
           f"{cond} {wlbl}: mouse-averaged ST - S (% units p<0.01)",
-          "Single-unit Type-III 2x2 ANOVA df=(1, N_stratum-4) + exact Wilcoxon",
+          "Single-unit Type-III 2x2 ANOVA df=(1, N_stratum-4) + exact two-sided paired Wilcoxon",
           int(cs["n"]), int(cs["m"]), "26 sess; 22,685 units",
           f"{int(cs['pos'])}/{int(cs['m'])}", f"W = {cs['W']:.1f}",
           f"{cs['mean']:+.2f} pp (pooled ST {cs['pooled_pST']:.2f}%, T {cs['pooled_pT']:.2f}%, S {cs['pooled_pS']:.2f}%)",
@@ -1187,7 +1201,7 @@ for _, rr in s4a.iterrows():
 # Fig S4b — SPLIT Blank and Dual into separate single-comparison rows!
 for _, rr in s4b[s4b["category"] != "lomo"].iterrows():
     is_grp = "group" in str(rr["key"])
-    tname = "Pearson r on group-centered global ranks (100k perm, seed=20261218)" if is_grp else "Two-sided large-sample approx. Spearman rho (unit = regions)"
+    tname = "Two-sided permutation test of Pearson r on group-centered global ranks (|r_perm| >= |r_obs|, 100k perm, seed=20261218)" if is_grp else "Two-sided large-sample approx. Spearman rho (unit = regions)"
     n_reg = int(rr["n"])
     for cond, r_col, p_col in [("Blank", "rho_B", "p_B"), ("Dual", "rho_D", "p_D")]:
         stat_sym = "r" if is_grp else "rho"
@@ -1279,18 +1293,22 @@ ws0.set_column(0, 0, 29)
 ws0.set_column(1, 1, 108)
 overview_lines = [
     ("Supplementary Table 2 — Complete Statistics Workbook", f_title),
-    ("Manuscript: Cue-dependent population coding of odor memory during dual-task performance in mice | Updated: 2026-12-21 PST (America/Los_Angeles)", f_sub),
+    ("Manuscript: Cue-dependent population coding of odor memory during dual-task performance in mice | Updated: 2026-12-22 PST (America/Los_Angeles)", f_sub),
     ("", None),
     ("Section / Item", "Specification / Definition"),
-    ("Target Journal & Version", "Communications Biology (Article); accompanies Manuscript v2.1 (2026-12-21 PST) & Supplementary Information v3 (2026-12-21 PST). Generated reproducibly by scripts/build_table_s2_xlsx.py."),
+    ("Target Journal & Companion Files", "Communications Biology (Article); accompanies the submitted Manuscript and Supplementary Information (Supplementary Data 2). Generated reproducibly by scripts/build_table_s2_xlsx.py."),
     ("Cohort & Denominators", "Full cohort: N = 9 male C57BL/6 mice (M31-M34, M36-M40), 26 sessions, 100/104 valid tracks, 22,685 single units (21,516 goodWaveform=1 QC matched by SU_id), 47 regions cumulatively. Valid outer-test behavior: 5,890 trials (2 col5==6 excluded). Decoding: 242 complete balanced 24-trial blocks (5,808 trials); Olf6/Olf5: 22 sessions, 205 blocks, 3,521 / 2,810 units (QC: 3,415 Olf6). Events-logged hardware subset (M33-M40): 23 sessions (7 mice); Fig. 2e Olf6 strict [0,6) s no-lick: 19 sessions (M33, M34, M36-M40; 179 blocks). Fig. S2a Hit/Miss: 13 Olf6 / 16 ALL sessions (M31, M32, M33, M36, M37, M38, M40 — distinct 7-mouse list); dual-definition recorded+T3 intersection: 4 mice (M33, M36, M38, M40; ALL 11, Olf6 9 sess; T3-only yields 5 mice, 12/10 sess)."),
     ("Statistical Unit (N vs m)", "N = number of mice with usable paired data in that comparison (equal weight per mouse after averaging sessions within mouse). m = number of non-zero paired differences after excluding |x| <= 1e-12. Exact two-sided paired Wilcoxon signed-rank minimum achievable p = 2^(1-m) for m >= 1 (e.g., 0.00391 at m=9, 0.00781 at m=8, 0.01563 at m=7, 0.03125 at m=6, 0.06250 at m=5). Regional correlations (Fig. 4c, S4a-b) use brain regions as the statistical unit (n = 21 full; subsets use n = 20, 19 (excluding AON and PIR), 15, or 6 regions), NOT 9 mice."),
     ("Pooling vs Per-Mouse Rule", "For cross-block denoised cosines (denCos): (a) per-mouse paired analyses (Fig. 3c Wilcoxon) sum cross-products and powers across sessions WITHIN each mouse before computing the ratio, then take paired differences across valid-denom mice; (b) permutation tests (Fig. 3b/c obs_dcos_diff, p2_dcos_diff) sum cross-products and powers ACROSS all sessions before dividing. Both estimands are reported on separate rows in Main_Fig1_to_Fig4. For permutation tests, two-sided p2 = (1 + #{|null| >= |obs|}) / (n_valid + 1) (n_valid = 4,999 -> denominator 5,000)."),
     ("Rounding Policy", "Exact p-values are generally reported to 4 decimal places in prose (5 decimals or scientific notation here for small probabilities and exact-test limits). Exact 1/32 = 0.03125 renders as 0.0313 (half-up) in prose/tables and 0.0312 (half-to-even) on the frozen Fig. 1e image; exact 1/64 = 0.015625 renders uniformly as 0.01563 at 5 decimals."),
     ("Workbook Sheets (9 Total)", f"1. Overview_Index | 2. Main_Fig1_to_Fig4 ({len(main_rows)} single-comparison rows, incl. 44 Fig. 2c bins, 15 outer-label sens. rows & split BN-BG/GG-BG perms) | 3. Supp_FigS1_to_FigS4 ({len(supp_rows)} rows; [INDEX] rows link S1b/S3a/S3b to full Source Data sheets) | 4. Fig4a_27Reg_Full54 ({len(r4a_full_rows)} rows with m, pos/m, pos/N, W, CI) | 5. Inner_Resp_Selectivity (5 rows) | 6. Outer_Label_Sens_20 (20 rows) | 7. FA_Randomization_100k (1 row) | 8. Fig2e_StrictNoLick_7Ep ({len(f2e_5win)} mouse x mode x epoch rows across 7 epochs) | 9. FigS2c_UnitJointCounts ({len(s2c_jc)} rows incl. pooled 105/40 counts)."),
     ("Companion Deliverable Files", "Source_Data_Fig1_to_Fig4.xlsx (25 sheets) | Source_Data_Supplementary_FigS1_to_FigS4.xlsx (29 sheets; TableS1_RegionCoverage copy) | Table_S1_Region_Coverage.xlsx (47 regions; sheet name Table_S1_Region_Coverage) | methods/allen_provenance_20261219/allen_10x21_AUD_frozen_verified.csv (archived bilateral AUD matrix, hemisphere_ids=[3], 82 WT exps; AON n=3, PAA/TT/AAA/NOT n=1 each; original manifest date, allensdk version & 10x21 export script remain unavailable)."),
-    ("Pending Author Sign-Off", "All items tagged [CONFIRM] in Manuscript v2 (anesthesia, cohort 12->9 & 28->26 flow, sync hardware, AP/LFP gains, training logs, authorship/CRediT, Kilosort2/curation/goodWaveform thresholds, ethics/AI/Fig. 1a/repositories) remain pending author confirmation before submission."),
+    ("Statistical Reporting Convention", "Unless explicitly marked one-sided (Fig. 2b inset) or upper-tail F-test (Fig. S2c single-unit ANOVA), all hypothesis tests in this workbook are two-sided. Descriptive metrics, index rows, and analytical expectations are labeled accordingly."),
 ]
+for k_txt, v_txt in overview_lines:
+    for s_chk in (str(k_txt), str(v_txt) if isinstance(v_txt, str) else ""):
+        for bad in ("[CONFIRM", "Pending Author", "v2.1", "Manuscript v2"):
+            assert bad not in s_chk, f"Forbidden token {bad!r} in Overview_Index: {s_chk}"
 for ri, item in enumerate(overview_lines):
     if isinstance(item[1], xlsxwriter.format.Format):
         ws0.merge_range(ri, 0, ri, 1, item[0], item[1])

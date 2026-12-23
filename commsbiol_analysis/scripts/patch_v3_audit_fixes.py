@@ -16,6 +16,7 @@ Addresses all quantitative & methodological findings from Codex Plan v2 Audit
 
 Run with: <analysis-python>
 """
+import os
 import sys
 from pathlib import Path
 import numpy as np
@@ -27,9 +28,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import step2_rotation_validation as s2
 
-ROOT = Path(r"F:\Dual task")
-OUT = Path(r"D:\Data\结题项目\DualTask_Final_Analysis_20261217\validation")
-OUT.mkdir(parents=True, exist_ok=True)
+ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[1])))
+OUT = OUT_ROOT / "validation"
 OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
 
 
@@ -527,4 +528,5 @@ def main():
 
 
 if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
     main()

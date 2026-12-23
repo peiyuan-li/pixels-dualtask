@@ -34,7 +34,7 @@ import pandas as pd
 import scipy.stats as st
 
 DATA_ROOT = Path(os.environ.get("DUALTASK_DATA_ROOT", r"F:\Dual task"))
-OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", r"D:\Data\结题项目\DualTask_Final_Analysis_20261217"))
+OUT_ROOT = Path(os.environ.get("DUALTASK_OUT_ROOT", str(Path(__file__).resolve().parents[2])))
 ALLEN_CSV = Path(os.environ.get(
     "DUALTASK_ALLEN_CSV",
     str(OUT_ROOT / "methods" / "allen_provenance_20261219" / "allen_10x21_AUD_frozen_verified.csv"),
@@ -46,13 +46,19 @@ EXPECTED_ALLEN_TARGETS = [
 ]
 VAL = OUT_ROOT / "validation"
 WORK = OUT_ROOT / "analysis_supp_20261218" / "step2_final_figures"
-BLOCK_SIG = OUT_ROOT.parent / "DualTask_Audit_20261217_v1" / "block_signal.csv"
+BLOCK_SIG = (OUT_ROOT / "inputs_audit" / "block_signal.csv") if (OUT_ROOT / "inputs_audit" / "block_signal.csv").exists() else (OUT_ROOT.parent / "DualTask_Audit_20261217_v1" / "block_signal.csv")
 WORK.mkdir(parents=True, exist_ok=True)
 
 sys.path.insert(0, str(OUT_ROOT / "scripts"))
 import prep_supp_aux as psa
 
 OLF6 = {"AON", "PIR", "TT", "DP", "EPd", "ORB"}
+KNOWN_EMPTY_TRACKS = frozenset({
+    "M33_20201111_g0/M33_20201111_g0_imec0",
+    "M33_20201113_g0/M33_20201113_g0_imec0_cleaned",
+    "M38_20201212_g0/M38_20201212_g0_imec2",
+    "M40_20201217_g0/M40_20201217_g0_imec2",
+})
 OLF_SRCS = ["AON", "PIR", "PAA", "TT", "AAA"]
 SEEDS = [2026, 13, 97, 310, 607, 741, 881, 903, 1527, 4538, 20261218]
 
@@ -69,22 +75,40 @@ def load_mid_sessions():
         refs = {}
         for grp in np.unique(ids // 10000):
             ix = np.where(ids // 10000 == grp)[0]
-            refs[decode_str(h, g["path"][0, ix[0]])] = (ids[ix] % 10000, regs[ix])
+            refs[decode_str(h, g["path"][0, ix[0]]).replace("\\", "/")] = (ids[ix] % 10000, regs[ix])
+    assert len(refs) == 100 and sum(len(u) for u, _ in refs.values()) == 22685
+
+    datasum = DATA_ROOT / "DataSum"
+    found = {p.parent.relative_to(datasum).as_posix() for p in datasum.glob("*/*/FR_All_250ms.hdf5")}
+    missing_tracks = sorted(set(refs.keys()) - found)
+    if missing_tracks:
+        raise RuntimeError(f"Missing {len(missing_tracks)}/100 registered FR_All_250ms.hdf5 track(s): {missing_tracks[:5]}")
+    unexpected_tracks = sorted((found - set(refs.keys())) - KNOWN_EMPTY_TRACKS)
+    if unexpected_tracks:
+        raise RuntimeError(f"Unexpected unregistered FR_All_250ms.hdf5 track(s): {unexpected_tracks[:5]}")
 
     out = []
-    for folder in sorted((DATA_ROOT / "DataSum").iterdir()):
+    loaded_tracks = 0
+    loaded_units = 0
+    for folder in sorted(datasum.iterdir()):
         if not folder.is_dir():
             continue
         t = None
         units = []
         labels = []
         for p in sorted(folder.glob("*/FR_All_250ms.hdf5")):
-            key = str(p.parent.relative_to(DATA_ROOT / "DataSum"))
+            key = p.parent.relative_to(datasum).as_posix()
             if key not in refs:
-                continue
+                if key in KNOWN_EMPTY_TRACKS:
+                    continue
+                raise RuntimeError(f"Unexpected unregistered track encountered: {key}")
             uid, r = refs[key]
             with h5py.File(p, "r") as h:
-                pos = {int(c): i for i, c in enumerate(h["SU_id"][0])}
+                su_all = h["SU_id"][0].astype(int)
+                missing_su = np.setdiff1d(uid, su_all)
+                if len(missing_su) > 0:
+                    raise RuntimeError(f"Missing {len(missing_su)} registered SU_id(s) in {key}: {missing_su[:5].tolist()}")
+                pos = {int(c): i for i, c in enumerate(su_all)}
                 a = h["Trials"][:].T.astype(int)
                 if t is None:
                     t = a
@@ -92,6 +116,8 @@ def load_mid_sessions():
                 mid = x[:, 28:36, :].mean(axis=1, dtype=float).T  # trial x unit
                 units.append(mid)
                 labels.extend(r)
+                loaded_tracks += 1
+                loaded_units += len(uid)
         K = len(t) // 24
         ix = np.arange(K * 24).reshape(K, -1)
         ind = np.stack([
@@ -100,6 +126,8 @@ def load_mid_sessions():
         ])  # 3 x 2 x K x 4
         Y_mid = np.sqrt(np.concatenate(units, axis=1)[ind]).astype(np.float32)  # 3 x 2 x K x 4 x U
         out.append((folder.name, np.array(labels), Y_mid))
+    if loaded_tracks != 100 or loaded_units != 22685:
+        raise RuntimeError(f"Cohort integrity check failed: {loaded_tracks}/100 tracks, {loaded_units}/22685 units.")
     return out
 
 
